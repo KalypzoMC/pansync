@@ -45,8 +45,8 @@
 - **Regelmäßige Saves enthalten auch Mauszeiger und 2x2-Feld.** Nach einem Absturz liegt das Item in einem freien Slot.
 
 ## Bekannte Grenzen
-- Harter Absturz: Es fehlt, was seit dem letzten Save passiert ist (höchstens rund eine Minute). Ein Item, das kurz vorher zwischen zwei Spielern oder Spieler und Kiste gewechselt hat, kann doppelt sein oder fehlen. Vom Nutzer nicht ausdrücklich bestätigt.
-- Node-ID und `plugins/panSync` müssen Neustarts und Farmwelt-Resets überleben. Die feste Node-ID hat der Nutzer bestätigt, den Ordner noch nicht.
+- Harter Absturz: Es fehlt, was seit dem letzten Save passiert ist (höchstens rund eine Minute). Ein Item, das kurz vorher zwischen zwei Spielern oder Spieler und Kiste gewechselt hat, kann doppelt sein oder fehlen. Vom Nutzer für Version 1 bestätigt.
+- Node-ID und `plugins/panSync` müssen Neustarts und Farmwelt-Resets überleben. Vom Nutzer bestätigt. Beim Einrichten der echten Server prüfen, dass der Ordner beim Farmwelt-Reset nicht gelöscht wird.
 - Die Liste der vergebenen `give`-Schlüssel wächst mit jedem Geschenk um rund 40 Bytes pro Spieler.
 - Liegt beim harten Absturz ein Item schon länger in Amboss, Werkbank oder einem ähnlichen Block, fehlt es. Beim normalen Gehen und Stoppen bleibt es erhalten.
 - Gibt ein Plugin Items aus seinem Fenster erst einen Tick nach dem Schließen zurück, fehlen sie beim Gehen und Stoppen.

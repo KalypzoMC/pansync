@@ -282,6 +282,6 @@ sync.load(uuid);   // CompletableFuture<Optional<PlayerState>>: letzter gespeich
 ## 14. Noch offen
 - **Gemessen in Etappe 1:** Sperre im Median 22 ms, Pre-Login 4 ms. Velocity trennt A rund 250 ms vor dem Join auf B.
 - **Auch zu messen:** Agora hebt das Ergebnis jedes Saves 24 Stunden auf, samt Inventar. Wächst das zu stark, wird das Save-Intervall länger oder Agora speichert weniger davon.
-- **Vor Etappe 3 zu bestätigen (Annahmen, noch nicht von dir bestätigt):** Die Grenze „Spieler und Spieler“ aus Abschnitt 5 ist für Version 1 in Ordnung. Alle Server behalten ihre Pantheon-Node-ID und den Ordner `plugins/panSync`, auch nach einem Farmwelt-Reset.
+- **Vom Nutzer bestätigt:** Die Grenze „Spieler und Spieler“ aus Abschnitt 5 ist für Version 1 in Ordnung. Alle Server behalten ihre Pantheon-Node-ID und den Ordner `plugins/panSync`, auch nach einem Farmwelt-Reset.
 - **Vor dem Umstieg zu prüfen:** aktuelle HuskSync-Config, `keepInventory` in der Farmwelt, genug Zeit beim Stoppen der Container.
 - **Bleibt der Umsetzung überlassen:** Klassenaufbau, genaue Texte, Aussehen der Kiste.

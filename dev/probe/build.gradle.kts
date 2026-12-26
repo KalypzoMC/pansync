@@ -10,6 +10,10 @@ java {
 dependencies {
     compileOnly(libs.paper.api)
     compileOnly(libs.pantheon.api)
+    compileOnly(project(":api"))
+    compileOnly(libs.jspecify)
+    // From dev/fetch-jars.sh, there is no public artifact of this version
+    compileOnly(files("../jars/craft-engine-paper-plugin-26.11.jar"))
     implementation(libs.adventure.nbt)
 
     testImplementation(platform(libs.junit.bom))

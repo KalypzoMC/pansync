@@ -2,7 +2,7 @@ name: Probe
 version: "1"
 main: de.kalypzo.pansync.probe.ProbePlugin
 api-version: "26.3"
-depend: [Pantheon]
+depend: [Pantheon, panSync, CraftEngine]
 commands:
   probe:
     description: Measurements for the local test network

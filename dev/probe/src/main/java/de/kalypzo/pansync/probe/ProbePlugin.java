@@ -15,21 +15,24 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /** Throwaway: measures handoff and item behaviour on the real servers. */
 public final class ProbePlugin extends JavaPlugin {
 
-    private HandoffProbe handoff;
+    /** The prototype of stage 1, only running after "probe handoff". */
+    private @Nullable HandoffProbe handoff;
+    private SyncProbe sync;
 
     @Override
     public void onEnable() {
-        handoff = new HandoffProbe(this, Pantheon.get(this));
-        getServer().getPluginManager().registerEvents(handoff, this);
+        sync = new SyncProbe(this);
+        getServer().getPluginManager().registerEvents(sync, this);
     }
 
     @Override
     public void onDisable() {
-        handoff.disable();
+        if (handoff != null) handoff.disable();
     }
 
     @Override
@@ -39,11 +42,16 @@ public final class ProbePlugin extends JavaPlugin {
                 case "item" -> item(Path.of(args[1]));
                 case "bulk" -> getServer().getScheduler().runTaskAsynchronously(this, () -> bulk(Path.of(args[1])));
                 case "blob" -> handoff.blobSize(Integer.parseInt(args[1]));
-                default -> sender.sendMessage("unknown");
+                case "handoff" -> {
+                    handoff = new HandoffProbe(this, Pantheon.get(this));
+                    getServer().getPluginManager().registerEvents(handoff, this);
+                }
+                default -> sync.command(args);
             }
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        sender.sendMessage("done");
         return true;
     }
 

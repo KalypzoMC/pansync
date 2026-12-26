@@ -63,6 +63,8 @@ def prepare(server: str) -> None:
     """After an empty start: game rules and CraftEngine's pack, which it only builds on request."""
     for rule, value in GAMERULES.items():
         rcon(server, f"gamerule {rule} {value}")
+    if server == "farmwelt":  # the one CraftEngine item only citybuild knows
+        compose("exec", "-T", server, "rm", "plugins/CraftEngine/resources/default_assets/configuration/items/cap.yml")
     since = time.time()
     rcon(server, "ce reload all")
     end = since + 30
@@ -165,6 +167,12 @@ def start(service: str, wait: bool = True) -> None:
     compose("start", service)
     if wait:
         _wait([service], START_SECONDS)
+
+
+def restart(*services: str) -> None:
+    """Orderly, all at the same time. The servers load new plugin jars this way."""
+    with concurrent.futures.ThreadPoolExecutor() as pool:
+        list(pool.map(lambda service: (stop(service), start(service)), services))
 
 
 def pause(service: str) -> None:

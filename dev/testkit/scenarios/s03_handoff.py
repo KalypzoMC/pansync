@@ -54,6 +54,8 @@ def abort_loop(client: fim.Client, player: str, stream: net.LogStream) -> int:
 
 def main() -> bool:
     clients = (fim.A, fim.B)
+    for server in net.SERVERS:
+        net.rcon(server, "probe handoff")
     with Report("s03-uebergabe", "Alle Wechsel enden mit einer Übernahme, nach Abbrüchen klappt der nächste Login") as r:
         for client in clients:
             client.wait_in_world(60)

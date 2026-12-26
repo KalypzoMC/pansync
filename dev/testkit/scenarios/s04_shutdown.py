@@ -12,6 +12,8 @@ ITEM = "diamond[custom_data~{pansync_test:4}]"
 
 
 def main() -> bool:
+    for server in net.SERVERS:
+        net.rcon(server, "probe handoff")
     with Report("s04-stopp", "Beobachtet: Reihenfolge von Disable und Quit, ob der Save ankommt, wo das Item landet") as r:
         fim.A.wait_in_world(60)
         if "PanTestA" not in net.rcon("citybuild", "list"):

@@ -1,0 +1,232 @@
+package de.kalypzo.pansync.paper;
+
+import de.kalypzo.pansync.PlayerContainer;
+import de.kalypzo.pansync.PlayerState;
+import de.kalypzo.pansync.UnreadableItem;
+import de.kalypzo.pansync.event.PanSyncItemUnreadableEvent;
+import de.kalypzo.pansync.event.PanSyncLoadEvent;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.logging.Logger;
+import net.kyori.adventure.nbt.CompoundBinaryTag;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.jspecify.annotations.Nullable;
+
+/** Inventory and ender chest of one player, including the items this server cannot show. Main thread. */
+final class PlayerItems {
+
+    private static final int MAIN_SLOTS = 36; // behind them are armour and off hand
+
+    /** The items as they were when they were turned into text, to leave out what did not change. */
+    private record Known(@Nullable ItemStack[] items, ItemCodec.Encoded encoded) {}
+
+    private final Player player;
+    private final Logger log;
+    private final int version;
+    private final Map<PlayerContainer, Known> known = new EnumMap<>(PlayerContainer.class);
+    /** Stays stored: unreadable here, or there was no room. */
+    private List<ItemCodec.Stored> kept = new ArrayList<>();
+
+    PlayerItems(Player player, int version, Logger log) {
+        this.player = player;
+        this.version = version;
+        this.log = log;
+    }
+
+    /** How many items the player cannot see here. */
+    int kept() {
+        return kept.size();
+    }
+
+    private Inventory inventory(PlayerContainer container) {
+        return container == PlayerContainer.INVENTORY ? player.getInventory() : player.getEnderChest();
+    }
+
+    // ---------- load ----------
+
+    void load(Map<String, String> values) {
+        Map<PlayerContainer, @Nullable ItemStack[]> loaded = new EnumMap<>(PlayerContainer.class);
+        List<ItemCodec.Stored> homeless = new ArrayList<>(ItemCodec.list(values.get(Fields.UNREADABLE)));
+        List<PlayerContainer> changed = new ArrayList<>();
+        for (PlayerContainer container : PlayerContainer.values()) {
+            @Nullable ItemStack[] items = new ItemStack[inventory(container).getSize()];
+            loaded.put(container, items);
+            String text = values.get(field(container));
+            for (ItemCodec.Stored stored : ItemCodec.slots(container, text)) {
+                try {
+                    if (stored.slot() >= items.length) throw new ItemCodec.UnreadableException("There is no such slot here");
+                    items[stored.slot()] = ItemCodec.read(stored.data(), version);
+                } catch (ItemCodec.UnreadableException e) {
+                    homeless.add(stored);
+                    changed.add(container); // the stored text still contains it
+                }
+            }
+            known.put(container, new Known(copy(items), new ItemCodec.Encoded(text == null ? "" : text, List.of())));
+        }
+        kept = new ArrayList<>();
+        for (ItemCodec.Stored stored : homeless) {
+            ItemCodec.Stored left = place(stored, loaded.get(stored.container()));
+            if (left != null) kept.add(left);
+        }
+        changed.forEach(known::remove);
+
+        Bukkit.getPluginManager().callEvent(new PanSyncLoadEvent(player, loaded.get(PlayerContainer.INVENTORY),
+                loaded.get(PlayerContainer.ENDER_CHEST)));
+        loaded.forEach((container, items) -> inventory(container).setContents(items));
+        player.updateInventory();
+    }
+
+    /** @return what stays stored, or {@code null} if the item has a slot now */
+    private ItemCodec.@Nullable Stored place(ItemCodec.Stored stored, @Nullable ItemStack[] items) {
+        ItemStack item;
+        try {
+            item = ItemCodec.read(stored.data(), version);
+        } catch (ItemCodec.UnreadableException e) {
+            CompoundBinaryTag rescued = rescue(stored, e.getMessage());
+            if (rescued == null) return stored;
+            stored = new ItemCodec.Stored(stored.container(), stored.slot(), ItemNbt.bytes(rescued));
+            item = ItemStack.deserializeBytes(stored.data()); // the rescue has just read it
+        }
+        int slot = stored.slot();
+        if (slot >= items.length || items[slot] != null) {
+            slot = 0;
+            int end = Math.min(items.length, MAIN_SLOTS);
+            while (slot < end && items[slot] != null) slot++;
+            if (slot == end) return stored;
+        }
+        items[slot] = item;
+        return null;
+    }
+
+    private @Nullable CompoundBinaryTag rescue(ItemCodec.Stored stored, String reason) {
+        CompoundBinaryTag item;
+        try {
+            item = ItemNbt.parse(stored.data());
+        } catch (Exception e) {
+            log.severe("Damaged bytes in " + stored.container() + " slot " + stored.slot() + " of " + player.getName()
+                    + ", they stay stored: " + ItemNbt.reason(e));
+            return null;
+        }
+        return ItemNbt.rescue(item, reason,
+                tag -> ItemNbt.parse(ItemCodec.read(ItemNbt.bytes(tag), version).serializeAsBytes()),
+                (broken, why) -> {
+                    UnreadableItem unreadable = stored.describe(broken, why);
+                    PanSyncItemUnreadableEvent event = new PanSyncItemUnreadableEvent(player, unreadable);
+                    Bukkit.getPluginManager().callEvent(event);
+                    ItemStack replacement = event.replacement();
+                    log.warning("Unreadable item of " + player.getName() + " in " + stored.container() + " slot "
+                            + stored.slot() + ", " + (replacement == null ? "it stays stored" : "a plugin replaced it")
+                            + ": " + broken.getString("id") + ", " + why);
+                    try {
+                        return replacement == null ? null : ItemNbt.parse(replacement.serializeAsBytes());
+                    } catch (Exception e) {
+                        log.warning("The replacement cannot be stored: " + ItemNbt.reason(e));
+                        return null;
+                    }
+                });
+    }
+
+    // ---------- save ----------
+
+    void capture(Map<String, String> out) {
+        List<ItemCodec.Stored> hidden = new ArrayList<>(kept);
+        for (PlayerContainer container : PlayerContainer.values()) {
+            @Nullable ItemStack[] now = inventory(container).getContents();
+            Known last = known.get(container);
+            if (last == null || !same(last.items, now)) {
+                last = new Known(copy(now), ItemCodec.encode(container, now, log));
+                known.put(container, last);
+            }
+            out.put(field(container), last.encoded.slots());
+            hidden.addAll(last.encoded.rest());
+        }
+        out.put(Fields.UNREADABLE, ItemCodec.encode(hidden));
+    }
+
+    private static String field(PlayerContainer container) {
+        return container == PlayerContainer.INVENTORY ? Fields.INVENTORY : Fields.ENDER_CHEST;
+    }
+
+    static @Nullable ItemStack[] copy(@Nullable ItemStack[] items) {
+        @Nullable ItemStack[] out = new ItemStack[items.length];
+        for (int i = 0; i < items.length; i++) {
+            ItemStack item = items[i];
+            out[i] = item == null || item.isEmpty() ? null : item.clone();
+        }
+        return out;
+    }
+
+    static boolean same(@Nullable ItemStack[] a, @Nullable ItemStack[] b) {
+        if (a.length != b.length) return false;
+        for (int i = 0; i < a.length; i++) {
+            ItemStack x = a[i] == null || a[i].isEmpty() ? null : a[i];
+            ItemStack y = b[i] == null || b[i].isEmpty() ? null : b[i];
+            if (!Objects.equals(x, y)) return false;
+        }
+        return true;
+    }
+
+    // ---------- gifts ----------
+
+    /** Whether all of it fits into the main slots. */
+    static boolean fits(PlayerInventory inventory, ItemStack item) {
+        int room = 0;
+        for (ItemStack slot : inventory.getStorageContents()) {
+            if (slot == null || slot.isEmpty()) room += item.getMaxStackSize();
+            else if (slot.isSimilar(item)) room += Math.max(0, slot.getMaxStackSize() - slot.getAmount());
+        }
+        return room >= item.getAmount();
+    }
+
+    // ---------- reading only ----------
+
+    /** Without a player and without events. Any thread. */
+    static PlayerState state(Map<String, String> values, int version) {
+        Map<PlayerContainer, @Nullable ItemStack[]> items = new EnumMap<>(PlayerContainer.class);
+        items.put(PlayerContainer.INVENTORY, new ItemStack[43]);
+        items.put(PlayerContainer.ENDER_CHEST, new ItemStack[27]);
+        List<UnreadableItem> unreadable = new ArrayList<>();
+        List<ItemCodec.Stored> all = new ArrayList<>(ItemCodec.slots(PlayerContainer.INVENTORY, values.get(Fields.INVENTORY)));
+        all.addAll(ItemCodec.slots(PlayerContainer.ENDER_CHEST, values.get(Fields.ENDER_CHEST)));
+        all.addAll(ItemCodec.list(values.get(Fields.UNREADABLE)));
+        for (ItemCodec.Stored stored : all) {
+            @Nullable ItemStack[] slots = Objects.requireNonNull(items.get(stored.container()));
+            try {
+                if (stored.slot() >= slots.length || slots[stored.slot()] != null) {
+                    throw new ItemCodec.UnreadableException("There was no room for it");
+                }
+                slots[stored.slot()] = ItemCodec.read(stored.data(), version);
+            } catch (ItemCodec.UnreadableException e) {
+                String nbt;
+                try {
+                    nbt = ItemNbt.text(ItemNbt.parse(stored.data()));
+                } catch (java.io.IOException damaged) {
+                    nbt = "";
+                }
+                unreadable.add(new UnreadableItem(stored.container(), stored.slot(), nbt, stored.data(), e.getMessage()));
+            }
+        }
+        return new State(Objects.requireNonNull(items.get(PlayerContainer.INVENTORY)),
+                Objects.requireNonNull(items.get(PlayerContainer.ENDER_CHEST)), List.copyOf(unreadable));
+    }
+
+    private record State(@Nullable ItemStack[] inventory, @Nullable ItemStack[] enderChest,
+                         List<UnreadableItem> unreadable) implements PlayerState {
+        @Override
+        public @Nullable ItemStack[] inventory() {
+            return copy(inventory);
+        }
+
+        @Override
+        public @Nullable ItemStack[] enderChest() {
+            return copy(enderChest);
+        }
+    }
+}

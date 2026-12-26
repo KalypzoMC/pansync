@@ -112,6 +112,7 @@ services:
       - ./testkit/datapack:/datapacks:ro
       - ./jars/craftengine-citybuild.yml:/plugins/CraftEngine/config.yml:ro
       - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
     ports:
       - "127.0.0.1:8163:8163" # CraftEngine's resource pack
 
@@ -131,6 +132,7 @@ services:
       - ./jars/craft-engine-paper-plugin-26.11.jar:/plugins/craft-engine.jar:ro
       - ./jars/craftengine-farmwelt.yml:/plugins/CraftEngine/config.yml:ro
       - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
     ports:
       - "127.0.0.1:8164:8164" # CraftEngine's resource pack
 

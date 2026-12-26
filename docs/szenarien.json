@@ -3,168 +3,624 @@
     "id": "shulker-inventar",
     "ablauf": "Gefüllte Shulkerkiste (27 nummerierte Stapel) im Inventar, A wechselt citybuild -> farmwelt -> citybuild",
     "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:37:27",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:52:30",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:07:21",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "shulker-enderchest",
     "ablauf": "Dieselbe Kiste liegt in der Enderchest, A öffnet sie nach dem Wechsel auf farmwelt",
     "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:37:43",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-enderchest/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:52:46",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-enderchest/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:07:37",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-enderchest/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "shulker-aendern",
     "ablauf": "A nimmt auf farmwelt ein Item aus der Shulkerkiste, legt ein anderes hinein und wechselt zurück",
     "erwartet": "Die Änderung ist auf citybuild sichtbar, kein Item doppelt oder weg",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:38:07",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-aendern/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:53:10",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-aendern/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:08:01",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-aendern/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "craftengine-einzeln",
     "ablauf": "CraftEngine-Item aus den Default-Assets in Inventar und Enderchest, Wechsel hin und zurück",
     "erwartet": "ID und Komponenten gleich, CraftEngine erkennt das Item, Aussehen im Screenshot gleich",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:38:25",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-einzeln/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:53:28",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-einzeln/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:08:19",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-einzeln/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "craftengine-shulker",
     "ablauf": "CraftEngine-Items in Shulkerkisten, je eine in Inventar und Enderchest, Wechsel hin und zurück",
     "erwartet": "ID und Komponenten gleich, CraftEngine erkennt die Items",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:38:38",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-shulker/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:53:41",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-shulker/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:08:32",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-shulker/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "craftengine-fehlt",
     "ablauf": "Das CraftEngine-Item ist auf farmwelt nicht definiert, A wechselt hin und zurück",
     "erwartet": "Auf citybuild ist das Item wieder vollständig da",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:38:48",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-fehlt/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:53:51",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-fehlt/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:08:42",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/craftengine-fehlt/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "unlesbares-item",
     "ablauf": "Schallplatte mit nur auf citybuild registriertem Song, einzeln und in einer Shulkerkiste, Wechsel hin und zurück",
     "erwartet": "PanSyncItemUnreadableEvent auf farmwelt, auf citybuild alles wieder vollständig",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:39:03",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/unlesbares-item/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:54:06",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/unlesbares-item/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:08:57",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/unlesbares-item/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "uebrige-daten",
     "ablauf": "HP, Attribute, XP, Hunger, Effekte, Spielmodus, PDC und Hotbar-Slot, Wechsel hin und zurück",
     "erwartet": "Alle Werte gleich",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:39:19",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebrige-daten/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:54:22",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebrige-daten/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:09:13",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebrige-daten/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "sperre",
     "ablauf": "A versucht während des Ladens Items zu bewegen, zu werfen, aufzuheben und zu benutzen",
     "erwartet": "Nichts davon wirkt, danach ist der Stand vollständig",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:39:59",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/sperre/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:55:01",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/sperre/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:09:52",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/sperre/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "mauszeiger",
     "ablauf": "A wechselt mit einem Item am Mauszeiger und offenem Inventar",
     "erwartet": "Das Item ist genau einmal da",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:40:40",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/mauszeiger/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:55:43",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/mauszeiger/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:10:33",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/mauszeiger/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "schnelle-wechsel",
     "ablauf": "A und B wechseln je 20-mal direkt hintereinander, gegenläufig",
     "erwartet": "Beide Stände vollständig, kein Kick",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:41:03",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/schnelle-wechsel/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:56:06",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/schnelle-wechsel/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:10:56",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/schnelle-wechsel/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "abbruch-im-wechsel",
     "ablauf": "A trennt mitten im Wechsel die Verbindung und loggt sich neu ein",
     "erwartet": "Stand vollständig, Spieler nicht gesperrt",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:41:47",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/abbruch-im-wechsel/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:56:49",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/abbruch-im-wechsel/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:11:39",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/abbruch-im-wechsel/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "absturz",
     "ablauf": "citybuild wird per kill beendet, während A mit gespeichertem Stand online ist, und startet neu",
     "erwartet": "Bis zum Neustart kein alter Stand auf farmwelt, danach der letzte gespeicherte Stand",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:43:52",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/absturz/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:58:50",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/absturz/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:13:40",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/absturz/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "server-haengt",
     "ablauf": "citybuild ist pausiert, A versucht auf farmwelt zu kommen",
     "erwartet": "Kick nach 10 Sekunden, nach dem Fortsetzen Stand vollständig",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:44:16",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/server-haengt/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:59:14",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/server-haengt/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:14:04",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/server-haengt/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "agora-weg",
     "ablauf": "Agora ist beim Quit von A nicht erreichbar und kommt später zurück",
     "erwartet": "Der Save wird nachgeholt, kein neuerer Stand überschrieben",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:44:57",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/agora-weg/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 04:59:55",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/agora-weg/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:14:43",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/agora-weg/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "geordneter-stopp",
     "ablauf": "citybuild wird mit zwei Spielern online normal gestoppt",
     "erwartet": "Beide Stände vollständig auf farmwelt",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:45:29",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/geordneter-stopp/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:00:22",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/geordneter-stopp/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:15:10",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/geordneter-stopp/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "afk",
     "ablauf": "A steht zwei Minuten still",
     "erwartet": "Inventar und Enderchest werden nicht erneut geschrieben",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:47:49",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/afk/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:02:43",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/afk/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:17:30",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/afk/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "api-update",
     "ablauf": "Test-Plugin ändert per updateItems ein Item in einer Shulkerkiste",
     "erwartet": "Nur dieses Item ist geändert, unveränderte Kisten bleiben bytegleich",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:48:11",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-update/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:03:04",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-update/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:17:52",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-update/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "api-give",
     "ablauf": "give mit demselben Schlüssel zweimal, an Spieler hier, auf dem anderen Server und offline",
     "erwartet": "Das Item kommt genau einmal an",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:48:51",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-give/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:03:43",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-give/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:18:31",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/api-give/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "fremde-fenster",
     "ablauf": "A wechselt, während ein eigenes Item in Fenstern anderer Plugins liegt (Händler, Amboss, Werkbank, Handel). Danach schaut B in Enderchest und Inventar von A, A wechselt, B greift zu. Zuletzt versucht B dasselbe, während A noch gesperrt ist",
     "erwartet": "Jedes Item genau einmal und bei A",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:50:09",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/fremde-fenster/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:05:00",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/fremde-fenster/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:19:52",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/fremde-fenster/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "uebergroesse",
     "ablauf": "A hat Stapel über 99, lose und in einer Shulkerkiste, und wechselt hin und zurück",
     "erwartet": "Lose Mengen, die Kiste und ihr übriger Inhalt bleiben erhalten. Den zu großen Stapel in der Kiste gibt Minecraft selbst nicht heraus, sein Verlust steht im Log",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:50:23",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebergroesse/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:05:14",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebergroesse/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:20:06",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/uebergroesse/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "paper",
     "ablauf": "Szenarien shulker-inventar, shulker-enderchest und craftengine-shulker auf Paper statt Leaf",
     "erwartet": "Gleiches Ergebnis",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:52:03",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/paper/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:06:55",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/paper/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:21:50",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/paper/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "freigabe",
     "ablauf": "citybuild friert ein, ein Admin gibt A frei, A spielt auf farmwelt weiter, danach kommt citybuild mit dem alten Save zurück",
     "erwartet": "Der neue Stand bleibt, der verspätete Save liegt als Datei auf citybuild, kein Item doppelt",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:49:14",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/freigabe/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:04:06",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/freigabe/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:18:55",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/freigabe/lauf-3/bericht.md"
+      }
+    ]
   },
   {
     "id": "tod",
     "ablauf": "A stirbt mit gefüllter Shulkerkiste (keepInventory an) und wechselt im Todesbildschirm",
     "erwartet": "A lebt auf farmwelt mit vollen HP, Items und Level vollständig",
-    "passes": false,
-    "laeufe": []
+    "passes": true,
+    "laeufe": [
+      {
+        "zeit": "2026-12-26 04:49:28",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/tod/lauf-1/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:04:20",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/tod/lauf-2/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:19:09",
+        "stand": "6acc880600fd",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/tod/lauf-3/bericht.md"
+      }
+    ]
   }
 ]

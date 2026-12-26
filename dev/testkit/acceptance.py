@@ -164,6 +164,8 @@ def shulker_change(r: Report) -> None:
           {"do": "attack", "at": [2.5, -59.5, 2.5], "block": "minecraft:shulker_box", "hold_ms": 4500})
     A.act({"do": "walk_to", "to": [2.5, -60, 2.5]}, {"do": "wait_for", "ms": 1000})
     on_farmwelt = sync.dump(A)
+    r.check("A hat die Kiste wieder", 3901 in sync.numbers(on_farmwelt["inventory"]), True)
+    r.step("Am Boden: " + (net.rcon("farmwelt", "execute as @e[type=item] run data get entity @s Pos").strip() or "nichts"))
     count(r, expected)
     sync.switch(A, "citybuild")
     after = sync.dump(A)
@@ -245,8 +247,8 @@ def craftengine_box(r: Report) -> None:
         r.check(f"Client auf {target} sieht denselben Inhalt", on_client(f"Beide Kisten auf {target}"), seen)
         r.check("Nichts liegt am Boden", [sync._probe(s, "probe loose", "loose") for s in net.SERVERS], [[], []])
     r.step("A stellt die Kiste auf farmwelt auf und öffnet sie")
-    A.act({"do": "wait_for", "ms": 1500}, {"do": "hotbar", "slot": 0}, {"do": "use", "at": [2.5, -60, 4.5]}, {"do": "wait_for", "ms": 700},
-          {"do": "use", "at": [2.5, -59.5, 4.5], "block": "minecraft:shulker_box"}, {"do": "wait_for", "screen": "Shulker"})
+    A.act({"do": "wait_for", "ms": 1500}, {"do": "hotbar", "slot": 0}, {"do": "use", "at": [-1.5, -60, 2.5]}, {"do": "wait_for", "ms": 700},
+          {"do": "use", "at": [-1.5, -59.5, 2.5], "block": "minecraft:shulker_box"}, {"do": "wait_for", "screen": "Shulker"})
     r.attach("Offene Kiste mit CraftEngine-Items auf farmwelt", A.screenshot())
     sync.close(A)
 

@@ -184,6 +184,7 @@ def switch(client: fim.Client, target: str, seconds: float = 12) -> None:
         if not stream.wait(event("ready", client.name), seconds):
             raise net.NetError(f"{client.name} was not ready on {target} after {seconds} s:\n" + "\n".join(stream.lines[-20:]))
     client.wait_in_world(10)
+    net.rcon(target, f"tp {client.name} {PLACE[client.name]}.5 -60 0.5 0 0")
 
 
 RESET = ("clear {p}", "effect clear {p}", "gamemode survival {p}", "xp set {p} 0 levels", "xp set {p} 0 points",
@@ -209,6 +210,7 @@ def begin(*clients: fim.Client, server: str = "citybuild") -> None:
     for name in net.SERVERS:
         net.rcon(name, "kill @e[type=item]")
         net.rcon(name, "fill -4 -60 -4 16 -57 16 air")
+        net.rcon(name, "fill -4 -61 -4 16 -61 16 bedrock")  # a hole would swallow items out of reach
         net.rcon(name, "kill @e[type=item]")
     for client in clients:
         for command in RESET:

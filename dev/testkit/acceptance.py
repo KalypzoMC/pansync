@@ -137,7 +137,8 @@ def shulker_ender_chest(r: Report) -> None:
     sync.switch(A, "citybuild")
     same(r, "Server citybuild", before, sync.dump(A), "ender_chest")
     count(r, expected)
-    open_ender_chest(A)
+    in_database(r, A, expected)
+    r.check("Client auf citybuild sieht alle 27 Stapel", box_on_client(open_ender_chest(A), 4), full_contents(2))
     r.attach("Enderchest auf citybuild", A.screenshot())
     sync.close(A)
 
@@ -193,19 +194,21 @@ def craftengine_single(r: Report) -> None:
     before = sync.dump(A)
     r.check("CraftEngine kennt die Items", [custom_ids(before["inventory"]), custom_ids(before["ender_chest"])],
             [{"0": [SWORD], "1": [HELMET]}, {"0": [SWORD]}])
-    slots = open_ender_chest(A)
-    looks = look_of_slots(A, r, "Enderchest und Inventar auf citybuild", [0, 54, 55])
+    sync.put(A, "hotbar.2", "golden_sword")
+    before = sync.dump(A)
+    open_ender_chest(A)
+    *looks, plain = look_of_slots(A, r, "Enderchest und Inventar auf citybuild, daneben ein normales Goldschwert", [0, 54, 55, 56])
+    r.check("Gegenprobe: Das Topasschwert sieht anders aus als ein Goldschwert", equal_look(looks[:1], [plain]), False)
     r.check("Gegenprobe: Schwert und Helm sehen verschieden aus", equal_look(looks[1:2], looks[2:3]), False)
     sync.close(A)
     for target in ("farmwelt", "citybuild"):
         sync.switch(A, target)
         same(r, f"Server {target}, samt CraftEngine-ID", before, sync.dump(A), "inventory", "ender_chest")
-        open_ender_chest(A)
+        slots = open_ender_chest(A)
+        r.check(f"Client auf {target} sieht den Slot als eigenes Item", "topaz" in json.dumps(slots[0]["item"]).lower(), True)
         r.check(f"Aussehen auf {target} gleich",
                 equal_look(looks, look_of_slots(A, r, f"Enderchest und Inventar auf {target}", [0, 54, 55])), True)
         sync.close(A)
-    r.check("Client sieht den Slot als eigenes Item, nicht als Goldschwert",
-            "Topaz" in json.dumps(slots[0]["item"]) or "topaz" in json.dumps(slots[0]["item"]), True)
 
 
 @scenario("craftengine-shulker")
@@ -223,11 +226,28 @@ def craftengine_box(r: Report) -> None:
     r.check("CraftEngine erkennt die Items in beiden Kisten",
             [custom_ids(before["inventory"]), custom_ids(before["ender_chest"])],
             [{"0": [SWORD, HELMET]}, {"0": [SWORD, HELMET]}])
-    for target in ("farmwelt", "citybuild"):
+
+    def on_client(label: str) -> list:
+        """The contents of both boxes as the client got them."""
+        slots = open_ender_chest(A)
+        r.attach(label, A.screenshot())
+        sync.close(A)
+        boxes = [next(s for s in slots if s["index"] == i)["item"]["stack"]["components"]["minecraft:container"] for i in (0, 54)]
+        for entry in (e for contents in boxes for e in contents):
+            # CraftEngine writes this into the packet, for each server anew
+            entry["item"]["components"]["minecraft:custom_data"].pop("craftengine:network_data", None)
+        return boxes
+    seen = on_client("Beide Kisten auf citybuild vor dem Wechsel")
+    r.check("Client sieht je zwei Items mit Topas", [(len(box), json.dumps(box).lower().count("topaz") >= 2) for box in seen], [(2, True)] * 2)
+    for target in ("farmwelt", "citybuild", "farmwelt"):
         sync.switch(A, target)
         same(r, f"Server {target}, samt CraftEngine-IDs", before, sync.dump(A), "inventory", "ender_chest")
-    open_ender_chest(A)
-    r.attach("Beide Kisten nach Hin- und Rückweg", A.screenshot())
+        r.check(f"Client auf {target} sieht denselben Inhalt", on_client(f"Beide Kisten auf {target}"), seen)
+        r.check("Nichts liegt am Boden", [sync._probe(s, "probe loose", "loose") for s in net.SERVERS], [[], []])
+    r.step("A stellt die Kiste auf farmwelt auf und öffnet sie")
+    A.act({"do": "wait_for", "ms": 1500}, {"do": "hotbar", "slot": 0}, {"do": "use", "at": [2.5, -60, 4.5]}, {"do": "wait_for", "ms": 700},
+          {"do": "use", "at": [2.5, -59.5, 4.5], "block": "minecraft:shulker_box"}, {"do": "wait_for", "screen": "Shulker"})
+    r.attach("Offene Kiste mit CraftEngine-Items auf farmwelt", A.screenshot())
     sync.close(A)
 
 
@@ -268,7 +288,7 @@ def unreadable(r: Report) -> None:
             sorted((e["container"], e["slot"], *sync.numbers(e["nbt"])) for e in events),
             [("ENDER_CHEST", "2", 75), ("INVENTORY", "0", 71), ("INVENTORY", "1", 72), ("INVENTORY", "3", 79)])
     r.step(f"Grund laut Event: {events[0]['reason'] if events else '-'}")
-    r.check("Lesbares ist da, die Platten nicht", sync.numbers(sync.dump(A)), [76])
+    r.check("Auf farmwelt fehlen Platten und Kisten ganz, alles andere ist da", sync.numbers(sync.dump(A)), [76])
     r.step("A legt auf farmwelt ein Item in den freien Slot der Platte")
     sync.put(A, "hotbar.0", sync.item(77))
     expected.append(77)
@@ -350,13 +370,14 @@ def lock(r: Report) -> None:
     r.step("Auf farmwelt liegt jetzt noch ein alter lokaler Stand mit Item 1101. Auf citybuild kommt 1102 dazu")
     sync.put(A, "hotbar.1", sync.item(1102))
     B_start = sync.dump(B)["inventory"]
+    mark = f"lauf{time.time():.0f}"  # the value of the last run is stored as well
     net.rcon("farmwelt", f"op {A.name}")
     sync.run("farmwelt", "summon item 0.5 -60 0.5 {PickupDelay:0s,Item:{id:\"minecraft:diamond\",count:1,components:"
                          "{\"minecraft:custom_data\":{pansync_test:1103}}}}")
 
     def keys() -> None:
         A.act({"do": "key", "key": "key.drop"}, {"do": "key", "key": "key.swapOffhand"}, {"do": "key", "key": "key.use"},
-              {"do": "key", "key": "key.forward", "hold_ms": 300}, {"do": "command", "command": f"probe pdc {A.name} gesperrt"})
+              {"do": "key", "key": "key.forward", "hold_ms": 300}, {"do": "command", "command": f"probe pdc {A.name} {mark}"})
 
     def clicks() -> None:
         try:
@@ -367,10 +388,11 @@ def lock(r: Report) -> None:
 
     try:
         during = while_locked(r, "A wirft, tauscht, benutzt, läuft und gibt einen Befehl ein, zu Füßen liegt 1103", keys,
-                              "inventory", "cursor")
-        r.check("Der Befehl hat nicht gewirkt", during["values"].get("pdc") == "gesperrt", False)
-    finally:
+                              "inventory", "cursor", "at")
+        r.check("Der Befehl hat nicht gewirkt", during["values"].get("pdc") == mark, False)
+    except BaseException:
         net.rcon("farmwelt", f"deop {A.name}")
+        raise
     time.sleep(1)  # now A may pick it up
     count(r, [1101, 1102, 1103])
     sync.switch(A, "citybuild")
@@ -381,6 +403,22 @@ def lock(r: Report) -> None:
                  lambda: net.rcon("farmwelt", f"probe stale {A.name} 1190 1191"))
     count(r, [1101, 1102, 1103])
     r.check("B war davon nicht betroffen", sync.dump(B)["inventory"], B_start)
+
+    r.step("Gegenprobe ohne Sperre: Dieselben Tasten und Klicks wirken")
+    try:
+        time.sleep(1.5)
+        for text, act in (("Klicks", clicks), ("Tasten", keys)):
+            sync.put(A, "hotbar.0", sync.item(1104 if act is clicks else 1105))  # the clicks move the first one away
+            before = sync.dump(A)
+            act()
+            after = sync.dump(A)
+            r.check(f"{text} ändern das Inventar", after["inventory"] != before["inventory"], True)
+        r.check("A ist gelaufen", after["at"] != before["at"], True)
+        r.check("Der Befehl hat gewirkt", after["values"].get("pdc"), mark)
+    finally:
+        net.rcon("farmwelt", f"deop {A.name}")
+    left = sync.present(A, B)
+    r.check("1104 und 1105 genau einmal", [left.count(1104), left.count(1105)], [1, 1])
 
 
 @scenario("mauszeiger")
@@ -468,20 +506,62 @@ def broken_switch(r: Report) -> None:
     sync.put(A, "enderchest.0", sync.item(1599))
     expected.append(1599)
     before = sync.dump(A)
-    for low, high in ((0.0, 0.1), (0.1, 0.45)):
-        target = OTHER[sync.where(A)]
-        delay = random.uniform(low, high)
-        r.step(f"A wechselt nach {target}, {delay * 1000:.0f} ms später reißt die Verbindung ab")
-        A._guard()
-        A._call_soon("command", command=f"server {target}")
-        time.sleep(delay)
-        A.crash()
+
+    def cut(target: str, text: str, moment) -> None:
+        source = OTHER[target]
+        if sync.where(A) != source:
+            sync.switch(A, source)
+        r.step(f"A wechselt nach {target}, die Verbindung reißt ab: {text}")
+        with net.LogStream(target) as stream:
+            A._guard()
+            A._call_soon("command", command=f"server {target}")
+            moment(stream)
+            A.crash()
+            time.sleep(1)
+            r.step(f"{target} hatte A " + ("schon" if any(sync.event("ready", A.name)(l) for l in stream.lines) else "noch nicht") + " geladen")
+        net.heal()
         with net.LogStream(*net.SERVERS) as stream:
             A.start(wait=0)
             r.check("A ist nach dem Neu-Login geladen", stream.wait(sync.event("ready", A.name), 60) is not None, True)
         A.wait_in_world(10)
         same(r, "Danach", before, sync.dump(A), "inventory", "ender_chest")
         count(r, expected)
+
+    def seen(matches):
+        def moment(stream) -> None:
+            r.check("Der Zeitpunkt wurde erreicht", stream.wait(matches, 10) is not None, True)
+        return moment
+
+    def waiting(stream) -> None:
+        """citybuild hangs, so A stands on farmwelt and waits for its data."""
+        seen(lambda l: A.name in l and "logged in with entity id" in l)(stream)
+        time.sleep(1)
+        r.check("A wartet noch auf seine Daten", sync.dump(A, "farmwelt")["ready"], False)
+
+    delay = random.uniform(0, 0.45)
+    cut("farmwelt", f"{delay * 1000:.0f} ms nach dem Befehl", lambda stream: time.sleep(delay))
+    cut("farmwelt", "sobald farmwelt den Login sieht", seen(lambda l: "UUID of player " + A.name in l))
+    cut("citybuild", "sobald citybuild den Login sieht", seen(lambda l: "UUID of player " + A.name in l))
+    cut("farmwelt", "direkt nach dem Laden", seen(sync.event("ready", A.name)))
+    if sync.where(A) != "citybuild":
+        sync.switch(A, "citybuild")
+    net.pause("citybuild")
+    try:
+        with net.LogStream("farmwelt") as stream:
+            r.step("citybuild hängt, A wechselt nach farmwelt und reißt beim Warten ab")
+            A._call_soon("command", command="server farmwelt")
+            waiting(stream)
+            A.crash()
+            time.sleep(1)
+            r.check("A wurde auf farmwelt nie geladen", any(sync.event("ready", A.name)(l) for l in stream.lines), False)
+    finally:
+        net.heal()
+    with net.LogStream(*net.SERVERS) as stream:
+        A.start(wait=0)
+        r.check("A ist nach dem Neu-Login geladen", stream.wait(sync.event("ready", A.name), 60) is not None, True)
+    A.wait_in_world(10)
+    same(r, "Danach", before, sync.dump(A), "inventory", "ender_chest")
+    count(r, expected)
 
 
 def rejected(line: str) -> bool:
@@ -534,16 +614,21 @@ def server_hangs(r: Report) -> None:
     try:
         with net.LogStream("farmwelt") as stream:
             begin_lock(r)
-            started = time.time()
             kicked = stream.wait(rejected, 15)
             r.check("Kick mit Meldung", kicked is not None, True)
-            r.step(f"Kick {time.time() - started:.0f} s nach der ersten Prüfung")
+            clock = lambda l: sum(int(x) * f for x, f in zip(re.search(r"\[(\d+):(\d+):(\d+)", l).groups(), (3600, 60, 1)))  # noqa: E731
+            joined = next(l for l in stream.lines if A.name in l and "logged in with entity id" in l)
+            r.check("Kick 9 bis 12 Sekunden nach dem Beitritt", 9 <= clock(kicked) - clock(joined) <= 12, True)
             r.check("A wurde nie geladen", any(sync.event("ready", A.name)(l) for l in stream.lines), False)
         time.sleep(1)
         r.attach("Was A sieht", A._call("look", {"sections": ["screen"]})[0]["text"][:600])
     finally:
         net.unpause("citybuild")
-    A.reconnect(60)
+    with net.LogStream(*net.SERVERS) as stream:  # Pantheon refuses one login while the old one is still being cleared up
+        A.reconnect(60)
+        while sync.where(A) is None and stream.wait(sync.event("ready", A.name), 5) is None:
+            A.reconnect(60)
+    A.wait_in_world(10)
     r.check("Nach dem Fortsetzen: Stand vollständig", sync.numbers(sync.dump(A)["inventory"]), sorted(expected))
     count(r, expected)
 
@@ -567,6 +652,8 @@ def agora_down(r: Report) -> None:
         time.sleep(7)
         files = net.compose("exec", "-T", "citybuild", "ls", "plugins/panSync/pending").split()
         r.check("Der Save liegt als Datei auf citybuild", [A.uuid in f for f in files], [True])
+        old_file = f"/data/plugins/panSync/pending/{files[0]}"
+        net.compose("exec", "-T", "citybuild", "cp", "-p", old_file, "/tmp/alt.json")
     finally:
         net.start("agora")
     end = time.time() + 40
@@ -577,6 +664,17 @@ def agora_down(r: Report) -> None:
     r.check("Keine Datei mehr übrig", net.compose("exec", "-T", "citybuild", "sh", "-c",
                                                  "ls plugins/panSync/pending plugins/panSync/late | grep json || true"), "")
     A.reconnect(60)
+    count(r, expected + [1899])
+    sync.put(A, "hotbar.2", sync.item(1898))
+    expected.append(1898)
+    sync.switch(A, "farmwelt")
+    r.step("Der alte Save taucht noch einmal auf, obwohl es einen neueren Stand mit 1898 gibt")
+    net.compose("exec", "-T", "citybuild", "sh", "-c", f"cat /tmp/alt.json > {old_file}.part && mv {old_file}.part {old_file}")
+    time.sleep(4)
+    r.check("Die Datei ist verarbeitet", net.compose("exec", "-T", "citybuild", "sh", "-c", f"[ -f {old_file} ] || echo weg").strip(), "weg")
+    in_database(r, A, expected)
+    r.check("A gehört weiter farmwelt", sync.stored(A)["holder"], "farmwelt")
+    sync.switch(A, "citybuild")
     count(r, expected + [1899])
     r.step("B war die ganze Zeit online und wechselt jetzt")
     sync.switch(B, "citybuild")
@@ -805,9 +903,10 @@ def foreign_windows(r: Report) -> None:
         expected.append(number)
         net.rcon(server, f"probe view {B.name} {A.name} {part}")
         time.sleep(0.5)
-        r.check(f"B schaut in {part} von A", number in sync.numbers(sync.dump(B)["open"]) or part == "ender_chest", True)
+        r.check(f"B schaut in {part} von A", number in sync.numbers(sync.dump(B)["open"]), True)
         r.step(f"A geht, B greift danach nach {number}")
         sync.switch(A, sync.OTHER[server])
+        r.check("Das Fenster von B ist zu, der Klick geht ins Leere", B.status()["screen"], "none")
         try:
             B.act(*({"do": "click_slot", "slot": s} for s in ([0] if part == "ender_chest" else [35, 8])))
         except fim.ToolError as e:
@@ -841,7 +940,10 @@ def oversize(r: Report) -> None:
            "Den gibt Minecraft selbst nicht mehr heraus")
     net.rcon("citybuild", f"probe oversize {A.name}")
     for target in ("farmwelt", "citybuild"):
-        sync.switch(A, target)
+        with net.LogStream("citybuild") as stream:
+            sync.switch(A, target)
+            if target == "farmwelt":
+                r.check("Der Verlust steht im Log", stream.wait(lambda l: "contains items Minecraft cannot store" in l, 3) is not None, True)
         text = json.dumps(sync.dump(A)["inventory"])
         found = {n: 0 for n in (2701, 2702, 2704)}
         for number, amount in re.findall(r"pansync_test:(\d+)\}[^{}]*\}(?:,count:(\d+))?", text):

@@ -200,6 +200,7 @@ final class SyncProbe implements Listener {
         // Whatever window is open: its upper half, unless it is the ender chest itself
         var top = player.getOpenInventory().getTopInventory();
         out.add("open", items(top.equals(player.getEnderChest()) ? new ItemStack[0] : top.getContents()));
+        out.addProperty("at", "%.2f %.2f".formatted(player.getLocation().getX(), player.getLocation().getZ()));
         JsonObject values = new JsonObject();
         values.addProperty("health", player.getHealth());
         values.addProperty("absorption", player.getAbsorptionAmount());

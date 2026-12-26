@@ -87,6 +87,8 @@ class Client:
                 last = self.status()
                 if last.get("server") in TEST_NET and last.get("player") == self.name and last.get("screen") == "none":
                     return
+                if str(last.get("screen")).startswith("DeathScreen"):
+                    self.act({"do": "click_widget", "text": "Respawn"})
             except (OSError, ToolError) as e:
                 last = e
             time.sleep(0.5)

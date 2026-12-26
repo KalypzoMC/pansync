@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts test client a or b on the local network: start.sh <a|b> [player name]. stop.sh ends it again.
+# Starts test client a or b on the local network: start.sh <a|b>. stop.sh ends it again.
 set -euo pipefail
 cd "$(dirname "$0")"
 case "${1:-}" in
@@ -40,12 +40,22 @@ server = b"\x08" + s("name") + s("pansync-dev") + b"\x08" + s("ip") + s("127.0.0
 open(sys.argv[1], "wb").write(b"\x0a" + s("") + b"\x09" + s("servers") + b"\x0a" + struct.pack(">i", 1) + server + b"\x00")
 PY
 cache=$PWD/.gradle/loom-cache
+cat > "$run/launch.sh" <<L
+#!/usr/bin/env bash
 cd "$run"
-setsid java -Xmx1400M -XX:+UseSerialGC --enable-native-access=ALL-UNNAMED \
-  -Dfabric.dli.config="$cache/launch.cfg" -Dfabric.dli.env=client \
-  -Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient \
-  -cp "$(cat ../../build/classpath.txt)" net.fabricmc.devlaunchinjector.Main \
-  --username "$name" --gameDir "$run" --width 1280 --height 720 \
-  --quickPlayMultiplayer 127.0.0.1:25565 > client.log 2>&1 < /dev/null &
-echo $! > client.pid
-echo "client $1 started, pid $(cat client.pid)"
+echo \$\$ > client.pid
+exec java -Xmx1400M -XX:+UseSerialGC --enable-native-access=ALL-UNNAMED \\
+  -Dfabric.dli.config="$cache/launch.cfg" -Dfabric.dli.env=client \\
+  -Dfabric.dli.main=net.fabricmc.loader.impl.launch.knot.KnotClient \\
+  -cp "$(cat build/classpath.txt)" net.fabricmc.devlaunchinjector.Main \\
+  --username "$name" --gameDir "$run" --width 1280 --height 720 \\
+  --quickPlayMultiplayer 127.0.0.1:25565 > client.log 2>&1 < /dev/null
+L
+chmod +x "$run/launch.sh"
+rm -f "$run/client.pid"
+# On Hyprland the window opens on a workspace of its own, so it never takes the focus from the user.
+if ! hyprctl dispatch "hl.dsp.exec_cmd(\"$run/launch.sh\", { workspace = \"name:pansync silent\" })" 2>/dev/null | grep -qx ok; then
+  setsid "$run/launch.sh" &
+fi
+for _ in $(seq 50); do [[ -s $run/client.pid ]] && break; sleep 0.1; done
+echo "client $1 started, pid $(cat "$run/client.pid")"

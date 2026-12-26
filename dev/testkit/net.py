@@ -1,4 +1,5 @@
 """The local test network: start, stop, logs, console and database."""
+import concurrent.futures
 import json
 import pathlib
 import subprocess
@@ -51,6 +52,25 @@ def _wait(services: list[str], seconds: float) -> None:
         time.sleep(1)
 
 
+GAMERULES = {  # nothing but the scenario itself may change a player
+    "keep_inventory": "true", "spawn_mobs": "false", "spawn_monsters": "false", "advance_time": "false",
+    "natural_health_regeneration": "false", "respawn_radius": "0",
+}
+
+
+def prepare(server: str) -> None:
+    """After an empty start: game rules and CraftEngine's pack, which it only builds on request."""
+    for rule, value in GAMERULES.items():
+        rcon(server, f"gamerule {rule} {value}")
+    since = time.time()
+    rcon(server, "ce reload all")
+    end = since + 30
+    while not any("Successfully uploaded resource pack" in line for line in logs(server, since)):
+        if time.time() > end:
+            raise NetError(f"{server}: CraftEngine did not build its resource pack")
+        time.sleep(0.5)
+
+
 def wipe() -> None:
     """Empties database, worlds and plugin data. Downloaded libraries stay, they never change a measurement."""
     compose("kill", check=False)
@@ -69,6 +89,9 @@ def up(clean: bool = True) -> None:
     # A dependency that never gets healthy fails here already; _wait then names it with its log.
     compose("up", "-d", check=False, timeout=1200)
     _wait(SERVICES, START_SECONDS)
+    if clean:
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            list(pool.map(prepare, SERVERS))
 
 
 def down() -> None:

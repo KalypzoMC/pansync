@@ -60,6 +60,10 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 - Kommt keine Antwort, liegt der Save als Datei in `plugins/panSync/pending` und wird wiederholt, auch nach einem Neustart. An den letzten Save-Kennungen erkennt A, ob er schon angekommen war.
 - Ein Item am Mauszeiger oder im eigenen Handwerksfeld legt A beim Quit selbst ins Inventar. Ist es voll, wird es zugestellt wie bei `give`. Der Server würde es erst nach dem Quit-Event auf den Boden werfen *(gemessen in Etappe 1)*.
 - Beim Stoppen laufen Plugins vor den Spielern aus, ein Quit-Event kommt nicht mehr *(gemessen in Etappe 1)*. Deshalb schließt A in `onDisable` offene Inventare, schreibt alle Dateien, sendet dann und löscht sie nach der Bestätigung.
+- *(Geändert bei der Umsetzung)* Fremde Fenster schließt A schon, wenn das erste Plugin ausgeht. In `onDisable` hören die anderen Plugins nicht mehr zu und könnten ihre Items nicht zurückgeben.
+- *(Geändert)* Auch beim Quit entsteht zuerst die Datei. Sonst kostet ein Absturz in den Sekunden bis zur Antwort den letzten Stand.
+- *(Geändert)* Regelmäßige Saves enthalten auch Mauszeiger und eigenes Handwerksfeld. Nach einem Absturz liegt das Item in einem freien Slot.
+- *(Ergänzt)* Die Node-ID kommt wie bei Pantheon aus der Umgebung oder aus dessen `config.yml`.
 
 **Start, Absturz und Admin-Freigabe**
 - A arbeitet beim Start zuerst `pending` ab und gibt danach alle Spieler frei, die noch auf A eingetragen sind, jeweils nur mit dem gelesenen Token. Bis das fertig ist, lässt A niemanden herein.
@@ -86,6 +90,8 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 - Es bleibt als Bytes in einem eigenen Feld erhalten und wird bei jedem Laden neu versucht. Klappt es, kommt es in seinen Slot, sonst in den nächsten freien. Ist alles voll, bleibt es gespeichert.
 - Der Spieler bekommt einen Hinweis, das Log Item, Slot und Grund.
 - Das gilt auch für eine Shulkerkiste, in der ein unlesbares Item liegt: Sie bleibt als Ganzes erhalten.
+- *(Gemessen)* Auf dem Server, der das Item nicht lesen kann, fehlt deshalb die ganze Kiste samt lesbarem Inhalt. Auf einem anderen Server ist alles wieder da.
+- *(Gemessen)* Lose Stapel über 99 teilt panSync auf. Einen zu großen Stapel in einer Kiste gibt Minecraft nicht mehr heraus: Er geht mit Log-Eintrag verloren, die Kiste und der Rest bleiben.
 
 ## 8. API für andere Plugins
 **Leitlinie:** Die vier häufigen Aufgaben brauchen je einen Aufruf. Wer die API normal benutzt, kann weder Items verdoppeln noch verlieren.

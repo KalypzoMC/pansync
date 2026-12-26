@@ -21,6 +21,7 @@
 
 - **Kick-Meldung:** Hängt der alte Server, wird der Spieler nach 10 Sekunden abgewiesen. Die Meldung steht im Serverlog, im Testclient war sie nicht zu sehen. Velocity leitet ihn vermutlich gleich weiter. Im echten Netz prüfen.
 - Nach so einem Hänger lehnt Pantheon den ersten neuen Login einmal ab („released while loading“). Der nächste klappt.
+- **Vor dem ersten Push:** Im Detailplan zu Etappe 1 (Zeile 117) und in `dev/testkit/tests/test_fim.py` (Zeile 66) steht ein echter Spielername als Testwert. Ersetzen, auch in der Git-Historie. Danach braucht die Abnahme wegen des neuen Codestands eine neue Serie.
 
 ## Entscheidungen
 - **Kein Worktree**, direkt auf lokalem `main`: Das Repo ist neu, es gibt nichts zu schützen.

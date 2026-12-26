@@ -626,7 +626,8 @@ def server_hangs(r: Report) -> None:
         net.unpause("citybuild")
     with net.LogStream(*net.SERVERS) as stream:  # Pantheon refuses one login while the old one is still being cleared up
         A.reconnect(60)
-        while sync.where(A) is None and stream.wait(sync.event("ready", A.name), 5) is None:
+        end = time.time() + 60
+        while time.time() < end and sync.where(A) is None and stream.wait(sync.event("ready", A.name), 5) is None:
             A.reconnect(60)
     A.wait_in_world(10)
     r.check("Nach dem Fortsetzen: Stand vollständig", sync.numbers(sync.dump(A)["inventory"]), sorted(expected))

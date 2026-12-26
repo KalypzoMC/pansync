@@ -3,7 +3,7 @@
     "id": "shulker-inventar",
     "ablauf": "Gefüllte Shulkerkiste (27 nummerierte Stapel) im Inventar, A wechselt citybuild -> farmwelt -> citybuild",
     "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:37:27",
@@ -22,6 +22,12 @@
         "stand": "6acc880600fd",
         "bestanden": true,
         "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-3/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:41:31",
+        "stand": "1a5ebf3a7c8c",
+        "bestanden": false,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-4/bericht.md"
       }
     ]
   },
@@ -29,7 +35,7 @@
     "id": "shulker-enderchest",
     "ablauf": "Dieselbe Kiste liegt in der Enderchest, A öffnet sie nach dem Wechsel auf farmwelt",
     "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:37:43",
@@ -55,7 +61,7 @@
     "id": "shulker-aendern",
     "ablauf": "A nimmt auf farmwelt ein Item aus der Shulkerkiste, legt ein anderes hinein und wechselt zurück",
     "erwartet": "Die Änderung ist auf citybuild sichtbar, kein Item doppelt oder weg",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:38:07",
@@ -81,7 +87,7 @@
     "id": "craftengine-einzeln",
     "ablauf": "CraftEngine-Item aus den Default-Assets in Inventar und Enderchest, Wechsel hin und zurück",
     "erwartet": "ID und Komponenten gleich, CraftEngine erkennt das Item, Aussehen im Screenshot gleich",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:38:25",
@@ -107,7 +113,7 @@
     "id": "craftengine-shulker",
     "ablauf": "CraftEngine-Items in Shulkerkisten, je eine in Inventar und Enderchest, Wechsel hin und zurück",
     "erwartet": "ID und Komponenten gleich, CraftEngine erkennt die Items",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:38:38",
@@ -133,7 +139,7 @@
     "id": "craftengine-fehlt",
     "ablauf": "Das CraftEngine-Item ist auf farmwelt nicht definiert, A wechselt hin und zurück",
     "erwartet": "Auf citybuild ist das Item wieder vollständig da",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:38:48",
@@ -159,7 +165,7 @@
     "id": "unlesbares-item",
     "ablauf": "Schallplatte mit nur auf citybuild registriertem Song, einzeln und in einer Shulkerkiste, Wechsel hin und zurück",
     "erwartet": "PanSyncItemUnreadableEvent auf farmwelt, auf citybuild alles wieder vollständig",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:39:03",
@@ -185,7 +191,7 @@
     "id": "uebrige-daten",
     "ablauf": "HP, Attribute, XP, Hunger, Effekte, Spielmodus, PDC und Hotbar-Slot, Wechsel hin und zurück",
     "erwartet": "Alle Werte gleich",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:39:19",
@@ -211,7 +217,7 @@
     "id": "sperre",
     "ablauf": "A versucht während des Ladens Items zu bewegen, zu werfen, aufzuheben und zu benutzen",
     "erwartet": "Nichts davon wirkt, danach ist der Stand vollständig",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:39:59",
@@ -237,7 +243,7 @@
     "id": "mauszeiger",
     "ablauf": "A wechselt mit einem Item am Mauszeiger und offenem Inventar",
     "erwartet": "Das Item ist genau einmal da",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:40:40",
@@ -263,7 +269,7 @@
     "id": "schnelle-wechsel",
     "ablauf": "A und B wechseln je 20-mal direkt hintereinander, gegenläufig",
     "erwartet": "Beide Stände vollständig, kein Kick",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:41:03",
@@ -289,7 +295,7 @@
     "id": "abbruch-im-wechsel",
     "ablauf": "A trennt mitten im Wechsel die Verbindung und loggt sich neu ein",
     "erwartet": "Stand vollständig, Spieler nicht gesperrt",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:41:47",
@@ -315,7 +321,7 @@
     "id": "absturz",
     "ablauf": "citybuild wird per kill beendet, während A mit gespeichertem Stand online ist, und startet neu",
     "erwartet": "Bis zum Neustart kein alter Stand auf farmwelt, danach der letzte gespeicherte Stand",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:43:52",
@@ -341,7 +347,7 @@
     "id": "server-haengt",
     "ablauf": "citybuild ist pausiert, A versucht auf farmwelt zu kommen",
     "erwartet": "Kick nach 10 Sekunden, nach dem Fortsetzen Stand vollständig",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:44:16",
@@ -367,7 +373,7 @@
     "id": "agora-weg",
     "ablauf": "Agora ist beim Quit von A nicht erreichbar und kommt später zurück",
     "erwartet": "Der Save wird nachgeholt, kein neuerer Stand überschrieben",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:44:57",
@@ -393,7 +399,7 @@
     "id": "geordneter-stopp",
     "ablauf": "citybuild wird mit zwei Spielern online normal gestoppt",
     "erwartet": "Beide Stände vollständig auf farmwelt",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:45:29",
@@ -419,7 +425,7 @@
     "id": "afk",
     "ablauf": "A steht zwei Minuten still",
     "erwartet": "Inventar und Enderchest werden nicht erneut geschrieben",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:47:49",
@@ -445,7 +451,7 @@
     "id": "api-update",
     "ablauf": "Test-Plugin ändert per updateItems ein Item in einer Shulkerkiste",
     "erwartet": "Nur dieses Item ist geändert, unveränderte Kisten bleiben bytegleich",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:48:11",
@@ -471,7 +477,7 @@
     "id": "api-give",
     "ablauf": "give mit demselben Schlüssel zweimal, an Spieler hier, auf dem anderen Server und offline",
     "erwartet": "Das Item kommt genau einmal an",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:48:51",
@@ -497,7 +503,7 @@
     "id": "fremde-fenster",
     "ablauf": "A wechselt, während ein eigenes Item in Fenstern anderer Plugins liegt (Händler, Amboss, Werkbank, Handel). Danach schaut B in Enderchest und Inventar von A, A wechselt, B greift zu. Zuletzt versucht B dasselbe, während A noch gesperrt ist",
     "erwartet": "Jedes Item genau einmal und bei A",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:50:09",
@@ -523,7 +529,7 @@
     "id": "uebergroesse",
     "ablauf": "A hat Stapel über 99, lose und in einer Shulkerkiste, und wechselt hin und zurück",
     "erwartet": "Lose Mengen, die Kiste und ihr übriger Inhalt bleiben erhalten. Den zu großen Stapel in der Kiste gibt Minecraft selbst nicht heraus, sein Verlust steht im Log",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:50:23",
@@ -549,7 +555,7 @@
     "id": "paper",
     "ablauf": "Szenarien shulker-inventar, shulker-enderchest und craftengine-shulker auf Paper statt Leaf",
     "erwartet": "Gleiches Ergebnis",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:52:03",
@@ -575,7 +581,7 @@
     "id": "freigabe",
     "ablauf": "citybuild friert ein, ein Admin gibt A frei, A spielt auf farmwelt weiter, danach kommt citybuild mit dem alten Save zurück",
     "erwartet": "Der neue Stand bleibt, der verspätete Save liegt als Datei auf citybuild, kein Item doppelt",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:49:14",
@@ -601,7 +607,7 @@
     "id": "tod",
     "ablauf": "A stirbt mit gefüllter Shulkerkiste (keepInventory an) und wechselt im Todesbildschirm",
     "erwartet": "A lebt auf farmwelt mit vollen HP, Items und Level vollständig",
-    "passes": true,
+    "passes": false,
     "laeufe": [
       {
         "zeit": "2026-12-26 04:49:28",

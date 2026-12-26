@@ -195,6 +195,9 @@ RESET = ("clear {p}", "effect clear {p}", "gamemode survival {p}", "xp set {p} 0
 def begin(*clients: fim.Client, server: str = "citybuild") -> None:
     """Everybody alive, empty-handed, in place and on one server; nothing on the ground."""
     net.heal()
+    # Items on the ground only count, and can only be cleared away, where the world is loaded, also with nobody there
+    if any(["Marked" in net.rcon(name, "forceload add -32 -32 47 47") for name in net.SERVERS]):
+        time.sleep(2)
     for client in clients:
         client.start(wait=0)
         client.answering(60)

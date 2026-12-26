@@ -28,6 +28,12 @@
         "stand": "1a5ebf3a7c8c",
         "bestanden": false,
         "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-4/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:46:37",
+        "stand": "2f77d2937176",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-inventar/lauf-5/bericht.md"
       }
     ]
   },
@@ -54,6 +60,12 @@
         "stand": "6acc880600fd",
         "bestanden": true,
         "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-enderchest/lauf-3/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:46:54",
+        "stand": "2f77d2937176",
+        "bestanden": true,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-enderchest/lauf-4/bericht.md"
       }
     ]
   },
@@ -80,6 +92,12 @@
         "stand": "6acc880600fd",
         "bestanden": true,
         "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-aendern/lauf-3/bericht.md"
+      },
+      {
+        "zeit": "2026-12-26 05:47:18",
+        "stand": "2f77d2937176",
+        "bestanden": false,
+        "bericht": "docs/testlaeufe/2026-12-26-abnahme/shulker-aendern/lauf-4/bericht.md"
       }
     ]
   },

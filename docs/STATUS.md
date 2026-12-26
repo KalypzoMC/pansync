@@ -8,10 +8,9 @@
 | 2 Durchstich | fertig |
 | 3 Kern vollständig | fertig, Prüferbefunde nachgestellt und behoben |
 | 4 API und Workflows | Code, Workflows und [api.md](api.md) stehen, Prüferbefunde behoben |
-| 5 Abnahme | offen |
+| 5 Abnahme | fertig: 24 Szenarien, je drei Läufe in Folge bestanden, [Zusammenfassung](testlaeufe/2026-12-26-abnahme/zusammenfassung.md) |
 
-**Nächster Schritt:** alle Szenarien einmal grün, dann Prüfer, dann drei Läufe durch den Tester:
-`python3 dev/testkit/acceptance.py --runs 3`
+**Nächster Schritt:** nächster Auftrag: HuskSync-Import mit Riegel. Jede Codeänderung setzt `passes` beim nächsten Lauf zurück.
 
 ## Muss vor dem Live-Gang
 - **HuskSync-Import und sein Riegel fehlen.** Ohne den Riegel aus Design-Abschnitt 11 starten Spieler mit dem lokalen Stand des Servers. Bis dahin darf panSync nicht live.
@@ -19,6 +18,9 @@
 - `abilities`, `foundation`, `essentials` umstellen, `navigator` und `itemskins` prüfen.
 - `keepInventory` und die Stoppzeit der Container in der echten Umgebung prüfen.
 - GitHub-Repo `KalypzoMC/panSync` und die Organisations-Secrets: Die Workflows sind nur lokal geprüft, nie gelaufen.
+
+- **Kick-Meldung:** Hängt der alte Server, wird der Spieler nach 10 Sekunden abgewiesen. Die Meldung steht im Serverlog, im Testclient war sie nicht zu sehen. Velocity leitet ihn vermutlich gleich weiter. Im echten Netz prüfen.
+- Nach so einem Hänger lehnt Pantheon den ersten neuen Login einmal ab („released while loading“). Der nächste klappt.
 
 ## Entscheidungen
 - **Kein Worktree**, direkt auf lokalem `main`: Das Repo ist neu, es gibt nichts zu schützen.
@@ -50,3 +52,5 @@
 - Items, die Minecraft gar nicht speichern kann, fehlen nach dem Wechsel und stehen im Log, auch Stapel über 99 in einer Kiste. Steckt so ein Item in einem Bündel, fehlt das ganze Bündel. Lose zu große Stapel werden aufgeteilt und bleiben erhalten.
 - Agora nimmt höchstens 16 MB pro Nachricht an. Wer mehr bei sich trägt, wird nicht gespeichert und bleibt gesperrt.
 - panSync im laufenden Betrieb zu entladen oder neu zu laden wird nicht unterstützt. Alle Spieler werden dabei gekickt.
+- Auf einem Server, der ein Item in einer Shulkerkiste nicht lesen kann, fehlt dort die ganze Kiste. Wo es lesbar ist, ist alles wieder da.
+- Nicht getestet: viele Spieler gleichzeitig, mehr als zwei Server, echte Spielerdaten, ein Klick eines fremden Betrachters genau im Moment des Wechsels, das Rezeptbuch während der Sperre.

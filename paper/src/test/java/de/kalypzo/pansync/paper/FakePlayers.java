@@ -30,6 +30,9 @@ final class FakePlayers {
     /** For the next requests, one each; afterwards all is well. */
     final List<Trouble> trouble = new ArrayList<>();
 
+    /** Every save of these players is refused with an error, for example because it is too big. */
+    final java.util.Set<UUID> tooBig = new java.util.HashSet<>();
+
     final PlayerService service = proxy(PlayerService.class, (self, method, args) -> switch (method.getName()) {
         case "data" -> remote((UUID) args[0]);
         case "load" -> answer(() -> Optional.of(doc((UUID) args[0])));
@@ -107,6 +110,9 @@ final class FakePlayers {
                     doc.put(field, next);
                 });
                 case "commit" -> {
+                    if (tooBig.contains(player) && ops.size() > 2) {
+                        return CompletableFuture.failedFuture(new IllegalStateException("too big"));
+                    }
                     return answer(() -> {
                         if (!conditions.stream().allMatch(c -> c.test(of(player)))) return false;
                         ops.forEach(op -> op.accept(of(player)));

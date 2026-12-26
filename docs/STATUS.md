@@ -6,8 +6,8 @@
 |---|---|
 | 1 Testnetz und Messungen | fertig, [Zusammenfassung](testlaeufe/2026-12-26-etappe-1/zusammenfassung.md) |
 | 2 Durchstich | fertig |
-| 3 Kern vollständig | Code steht, Szenarien laufen, Prüfer steht aus |
-| 4 API und Workflows | Code, Workflows und [api.md](api.md) stehen, API-Szenarien und Prüfer stehen aus |
+| 3 Kern vollständig | fertig, Prüferbefunde nachgestellt und behoben |
+| 4 API und Workflows | Code, Workflows und [api.md](api.md) stehen, zweiter Prüfer läuft |
 | 5 Abnahme | offen |
 
 **Nächster Schritt:** alle Szenarien einmal grün, dann Prüfer, dann drei Läufe durch den Tester:
@@ -35,9 +35,18 @@
 - **Texte für Spieler** sind fest und deutsch.
 - **Lizenz MIT** wie bei Pantheon, denn Maven Central verlangt eine. Vom Nutzer noch nicht bestätigt.
 - **Codestand der Abnahme:** Hash über `api`, `paper`, `dev`, `gradle` und die Gradle-Dateien. Berichte ändern ihn nicht.
-- **Zwei Szenarien ergänzt:** `freigabe` und `tod`.
+- **Vier Szenarien ergänzt:** `freigabe`, `tod`, `fremde-fenster` und `uebergroesse`.
+- **Feste IP-Adressen im Testnetz:** Docker tauscht sie nach einem Neustart sonst, und Velocity merkt sich die alten. Ein Spieler landete so auf dem falschen Server.
+- **Unveränderte Items behalten ihre Bytes.** Minecraft ordnet denselben Inhalt sonst jedes Mal anders an.
+- **Ein Save, den die Datenbank dauerhaft ablehnt,** hält nach dem Neustart nur noch seinen Spieler fest, nicht den ganzen Server. Das Log nennt die Datei.
+- **Regelmäßige Saves enthalten auch Mauszeiger und 2x2-Feld.** Nach einem Absturz liegt das Item in einem freien Slot.
 
 ## Bekannte Grenzen
 - Harter Absturz: Es fehlt, was seit dem letzten Save passiert ist (höchstens rund eine Minute). Ein Item, das kurz vorher zwischen zwei Spielern oder Spieler und Kiste gewechselt hat, kann doppelt sein oder fehlen. Vom Nutzer nicht ausdrücklich bestätigt.
 - Node-ID und `plugins/panSync` müssen Neustarts und Farmwelt-Resets überleben. Vom Nutzer nicht ausdrücklich bestätigt.
 - Die Liste der vergebenen `give`-Schlüssel wächst mit jedem Geschenk um rund 40 Bytes pro Spieler.
+- Liegt beim harten Absturz ein Item schon länger in Amboss, Werkbank oder einem ähnlichen Block, fehlt es. Beim normalen Gehen und Stoppen bleibt es erhalten.
+- Gibt ein Plugin Items aus seinem Fenster erst einen Tick nach dem Schließen zurück, fehlen sie beim Gehen und Stoppen.
+- Items, die Minecraft gar nicht speichern kann, fehlen nach dem Wechsel und stehen im Log, auch Stapel über 99 in einer Kiste. Lose zu große Stapel werden aufgeteilt und bleiben erhalten.
+- Agora nimmt höchstens 16 MB pro Nachricht an. Wer mehr bei sich trägt, wird nicht gespeichert und bleibt gesperrt.
+- panSync im laufenden Betrieb zu entladen oder neu zu laden wird nicht unterstützt. Alle Spieler werden dabei gekickt.

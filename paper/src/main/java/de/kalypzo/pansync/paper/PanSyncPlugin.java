@@ -29,6 +29,8 @@ public final class PanSyncPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         getServer().getPluginManager().registerEvents(this, this); // first, so that nobody slips through a failed start
+        // Only after a reload: what they changed without panSync belongs to nobody
+        for (Player player : List.copyOf(Bukkit.getOnlinePlayers())) player.kick(Messages.RESTART);
         if (getServer().getPluginManager().getPlugin("Pantheon") == null) {
             getLogger().severe("Pantheon is missing. Nobody can join.");
             return;
@@ -72,7 +74,7 @@ public final class PanSyncPlugin extends JavaPlugin implements Listener {
     private static final class Pending implements Runnable {
         private final Storage storage;
         private final Sessions sessions;
-        private java.util.concurrent.CompletableFuture<Void> round = java.util.concurrent.CompletableFuture.completedFuture(null);
+        private java.util.concurrent.CompletableFuture<?> round = java.util.concurrent.CompletableFuture.completedFuture(null);
 
         Pending(Storage storage, Sessions sessions) {
             this.storage = storage;

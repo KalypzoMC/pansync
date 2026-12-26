@@ -24,8 +24,11 @@ final class PlayerItems {
 
     private static final int MAIN_SLOTS = 36; // behind them are armour and off hand
 
-    /** The items as they were when they were turned into text, to leave out what did not change. */
-    private record Known(@Nullable ItemStack[] items, ItemCodec.Encoded encoded) {}
+    /**
+     * The items as they were when they were turned into bytes. An unchanged item keeps its bytes: Minecraft would
+     * arrange the same content differently every time.
+     */
+    private record Known(@Nullable ItemStack[] items, ItemCodec.@Nullable Encoded[] encoded) {}
 
     private final Player player;
     private final Logger log;
@@ -54,21 +57,20 @@ final class PlayerItems {
     void load(Map<String, String> values) {
         Map<PlayerContainer, @Nullable ItemStack[]> loaded = new EnumMap<>(PlayerContainer.class);
         List<ItemCodec.Stored> homeless = new ArrayList<>(ItemCodec.list(values.get(Fields.UNREADABLE)));
-        List<PlayerContainer> changed = new ArrayList<>();
         for (PlayerContainer container : PlayerContainer.values()) {
             @Nullable ItemStack[] items = new ItemStack[inventory(container).getSize()];
             loaded.put(container, items);
-            String text = values.get(field(container));
-            for (ItemCodec.Stored stored : ItemCodec.slots(container, text)) {
+            ItemCodec.@Nullable Encoded[] encoded = new ItemCodec.Encoded[items.length];
+            for (ItemCodec.Stored stored : ItemCodec.slots(container, values.get(field(container)))) {
                 try {
                     if (stored.slot() >= items.length) throw new ItemCodec.UnreadableException("There is no such slot here");
                     items[stored.slot()] = ItemCodec.read(stored.data(), version);
+                    encoded[stored.slot()] = new ItemCodec.Encoded(ItemCodec.encode(stored.data()), List.of());
                 } catch (ItemCodec.UnreadableException e) {
                     homeless.add(stored);
-                    changed.add(container); // the stored text still contains it
                 }
             }
-            known.put(container, new Known(copy(items), new ItemCodec.Encoded(text == null ? "" : text, List.of())));
+            known.put(container, new Known(copy(items), encoded));
         }
         kept = new ArrayList<>();
         List<Readable> displaced = new ArrayList<>();
@@ -82,7 +84,6 @@ final class PlayerItems {
             @Nullable ItemStack[] items = loaded.get(item.stored.container());
             if (!put(item.item, items, 0, Math.min(items.length, MAIN_SLOTS))) kept.add(item.stored);
         }
-        changed.forEach(known::remove);
 
         Bukkit.getPluginManager().callEvent(new PanSyncLoadEvent(player, loaded.get(PlayerContainer.INVENTORY),
                 loaded.get(PlayerContainer.ENDER_CHEST)));
@@ -148,13 +149,26 @@ final class PlayerItems {
         List<ItemCodec.Stored> hidden = new ArrayList<>(kept);
         for (PlayerContainer container : PlayerContainer.values()) {
             @Nullable ItemStack[] now = inventory(container).getContents();
-            Known last = known.get(container);
-            if (last == null || !same(last.items, now)) {
-                last = new Known(copy(now), ItemCodec.encode(container, now, log));
-                known.put(container, last);
+            Known last = known.computeIfAbsent(container,
+                    c -> new Known(new ItemStack[now.length], new ItemCodec.Encoded[now.length]));
+            StringBuilder text = new StringBuilder();
+            for (int slot = 0; slot < now.length; slot++) {
+                ItemStack item = now[slot] == null || now[slot].isEmpty() ? null : now[slot];
+                if (!Objects.equals(last.items[slot], item)) {
+                    last.items[slot] = item == null ? null : item.clone();
+                    last.encoded[slot] = ItemCodec.encode(container, slot, item, log);
+                }
+                ItemCodec.Encoded encoded = last.encoded[slot];
+                if (encoded == null) continue;
+                if (!text.isEmpty()) text.append(';');
+                text.append(slot).append(':').append(encoded.data());
+                hidden.addAll(encoded.rest());
             }
-            out.put(field(container), last.encoded.slots());
-            hidden.addAll(last.encoded.rest());
+            out.put(field(container), text.toString());
+        }
+        // Only regular saves find something here. After a crash it goes into a free slot
+        for (ItemStack item : Leftovers.look(player)) {
+            hidden.addAll(ItemCodec.parts(PlayerContainer.INVENTORY, 0, item, log));
         }
         out.put(Fields.UNREADABLE, ItemCodec.encode(hidden));
     }

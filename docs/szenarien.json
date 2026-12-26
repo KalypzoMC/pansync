@@ -133,6 +133,20 @@
     "laeufe": []
   },
   {
+    "id": "fremde-fenster",
+    "ablauf": "A wechselt, während ein eigenes Item in Fenstern anderer Plugins liegt (Händler, Amboss, Werkbank, Handel). Danach schaut B in Enderchest und Inventar von A, A wechselt, B greift zu",
+    "erwartet": "Jedes Item genau einmal und bei A",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "uebergroesse",
+    "ablauf": "A hat Stapel über 99, lose und in einer Shulkerkiste, und wechselt hin und zurück",
+    "erwartet": "Lose Mengen, die Kiste und ihr übriger Inhalt bleiben erhalten. Den zu großen Stapel in der Kiste gibt Minecraft selbst nicht heraus, sein Verlust steht im Log",
+    "passes": false,
+    "laeufe": []
+  },
+  {
     "id": "paper",
     "ablauf": "Szenarien shulker-inventar, shulker-enderchest und craftengine-shulker auf Paper statt Leaf",
     "erwartet": "Gleiches Ergebnis",

@@ -25,8 +25,8 @@ final class Leftovers {
 
     private Leftovers() {}
 
-    /** Puts them into the inventory. @return what found no room there */
-    static List<ItemStack> collect(Player player) {
+    /** Takes them away. */
+    static List<ItemStack> remove(Player player) {
         List<ItemStack> found = new ArrayList<>();
         ItemStack cursor = player.getItemOnCursor();
         if (!cursor.isEmpty()) {
@@ -35,8 +35,7 @@ final class Leftovers {
         }
         Inventory top = player.getOpenInventory().getTopInventory();
         Integer result = INPUTS.get(top.getType());
-        // Without a location it is a window a plugin made up, its items are not the player's
-        if (result != null && (top.getType() == InventoryType.CRAFTING || top.getLocation() != null)) {
+        if (result != null && ofPlayer(top)) {
             for (int slot = 0; slot < top.getSize(); slot++) {
                 ItemStack item = slot == result ? null : top.getItem(slot);
                 if (item == null || item.isEmpty()) continue;
@@ -44,6 +43,34 @@ final class Leftovers {
                 top.setItem(slot, null);
             }
         }
+        return found;
+    }
+
+    /**
+     * For a save while the player goes on playing.
+     * shortcut: without anvils, workbenches and the like, because plugins use those as menus and what lies in them may
+     * be a button; matters only for a hard crash while something lies in there
+     */
+    static List<ItemStack> look(Player player) {
+        List<ItemStack> found = new ArrayList<>();
+        ItemStack cursor = player.getItemOnCursor();
+        if (!cursor.isEmpty()) found.add(cursor);
+        Inventory top = player.getOpenInventory().getTopInventory();
+        for (int slot = 1; top.getType() == InventoryType.CRAFTING && slot < top.getSize(); slot++) {
+            ItemStack item = top.getItem(slot);
+            if (item != null && !item.isEmpty()) found.add(item);
+        }
+        return found;
+    }
+
+    /** Without a location it is a window a plugin made up, only what lies before a trader is the player's even then. */
+    private static boolean ofPlayer(Inventory top) {
+        return top.getType() == InventoryType.CRAFTING || top.getType() == InventoryType.MERCHANT || top.getLocation() != null;
+    }
+
+    /** Puts them into the inventory. @return what found no room there */
+    static List<ItemStack> collect(Player player) {
+        List<ItemStack> found = remove(player);
         List<ItemStack> homeless = new ArrayList<>();
         for (ItemStack item : found) homeless.addAll(player.getInventory().addItem(item).values());
         return homeless;

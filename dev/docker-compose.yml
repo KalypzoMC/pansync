@@ -113,6 +113,9 @@ services:
       - ./jars/craftengine-citybuild.yml:/plugins/CraftEngine/config.yml:ro
       - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
       - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
+    networks:
+      default:
+        ipv4_address: 172.29.77.11
     ports:
       - "127.0.0.1:8163:8163" # CraftEngine's resource pack
 
@@ -133,8 +136,18 @@ services:
       - ./jars/craftengine-farmwelt.yml:/plugins/CraftEngine/config.yml:ro
       - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
       - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
+    networks:
+      default:
+        ipv4_address: 172.29.77.12
     ports:
       - "127.0.0.1:8164:8164" # CraftEngine's resource pack
+
+networks:
+  default: # fixed: after a restart Docker may swap addresses, and Velocity remembers the old ones for a while
+    ipam:
+      config:
+        - subnet: 172.29.77.0/24
+          ip_range: 172.29.77.128/25
 
 volumes:
   postgres-data:

@@ -104,8 +104,12 @@ class Client:
         pid = self.pid()
         os.kill(pid, signal.SIGKILL)
         end = time.time() + 10
-        while time.time() < end and pathlib.Path(f"/proc/{pid}/exe").exists():  # start.sh would find it still running
-            time.sleep(0.02)
+        try:
+            while time.time() < end:  # start.sh takes even a zombie for a running client
+                os.kill(pid, 0)
+                time.sleep(0.02)
+        except ProcessLookupError:
+            pass
 
     def answering(self, seconds: float) -> None:
         """Waits until a client that was just started can be asked."""

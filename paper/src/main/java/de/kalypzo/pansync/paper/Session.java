@@ -1,6 +1,7 @@
 package de.kalypzo.pansync.paper;
 
 import de.kalypzo.pantheon.data.Doc;
+import de.kalypzo.pansync.PlayerContainer;
 import de.kalypzo.pansync.event.PanSyncDeliveredEvent;
 import de.kalypzo.pansync.event.PanSyncReadyEvent;
 import java.util.ArrayList;
@@ -21,8 +22,10 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
@@ -64,6 +67,8 @@ final class Session {
     private Component rejection = Component.empty();
     private CompletableFuture<?> attempt = CompletableFuture.completedFuture(null);
     private boolean unsureClaim;
+    /** New gifts were announced and could not be fetched yet. */
+    private boolean missedGifts;
 
     private long saveNo;
     private List<String> recent = List.of();
@@ -127,6 +132,8 @@ final class Session {
                             + " The change is lost. Plugins have to use PanSync.whenReady instead of PlayerJoinEvent.");
                 }
                 if (player.isDead()) player.spigot().respawn();
+                // Only the inventory is replaced, so nothing old may hide on the cursor or in the crafting field
+                Leftovers.remove(player);
                 items.load(values);
                 PlayerValues.apply(player, values);
             }
@@ -183,6 +190,7 @@ final class Session {
                 else claim();
             }
             case READY -> {
+                if (missedGifts) lookForGifts();
                 if (!waitingGifts.isEmpty()) deliver(List.copyOf(waitingGifts.values()));
                 if (!saving && now - nextSave >= 0) save(false, false);
             }
@@ -202,9 +210,11 @@ final class Session {
 
     /** New gifts are in the database. */
     void lookForGifts() {
-        if (state != State.READY) return;
-        context.storage.load(uuid).thenAcceptAsync(doc -> {
-            if (state == State.READY && Storage.holds(doc, token)) deliver(doc.orElseThrow().get(Fields.QUEUE));
+        missedGifts = state != State.READY;
+        if (missedGifts) return;
+        context.storage.load(uuid).whenCompleteAsync((doc, error) -> {
+            if (error != null) missedGifts = true;
+            else if (state == State.READY && Storage.holds(doc, token)) deliver(doc.orElseThrow().get(Fields.QUEUE));
         }, context.mainThread);
     }
 
@@ -256,7 +266,9 @@ final class Session {
         recent = List.copyOf(ids.subList(Math.max(0, ids.size() - RECENT_SAVES), ids.size()));
         List<String> queue = new ArrayList<>();
         for (ItemStack item : homeless) {
-            queue.add("pansync:leftover/" + id + "/" + queue.size() + " " + ItemCodec.encode(item.serializeAsBytes()));
+            for (ItemCodec.Stored part : ItemCodec.parts(PlayerContainer.INVENTORY, 0, item, context.log)) {
+                queue.add("pansync:leftover/" + id + "/" + queue.size() + " " + ItemCodec.encode(part.data()));
+            }
         }
         return new Save(uuid, token, ++saveNo, id, context.version, values, recent, queue, List.copyOf(toRemove), release);
     }
@@ -292,7 +304,23 @@ final class Session {
 
     // ---------- end ----------
 
+    void closeWindow() {
+        collectLeftovers();
+        player.closeInventory();
+        collectLeftovers();
+    }
+
+    /** Whoever else looks into the inventory could still take something out of it after the last save. */
+    private void closeViewers() {
+        for (Inventory inventory : List.of(player.getInventory(), player.getEnderChest())) {
+            for (HumanEntity viewer : List.copyOf(inventory.getViewers())) {
+                if (!viewer.equals(player)) viewer.closeInventory();
+            }
+        }
+    }
+
     void quit() {
+        closeViewers();
         collectLeftovers();
         State before = state;
         state = State.CLOSED;
@@ -313,7 +341,8 @@ final class Session {
      * @return how to send it afterwards; there is no main thread for the answer any more
      */
     java.util.function.Supplier<CompletableFuture<?>> stop() {
-        collectLeftovers();
+        closeViewers();
+        closeWindow();
         State before = state;
         state = State.CLOSED;
         if (before == State.READY) {

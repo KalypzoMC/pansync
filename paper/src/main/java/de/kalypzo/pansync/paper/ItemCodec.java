@@ -2,6 +2,8 @@ package de.kalypzo.pansync.paper;
 
 import de.kalypzo.pansync.PlayerContainer;
 import de.kalypzo.pansync.UnreadableItem;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
@@ -32,8 +34,8 @@ final class ItemCodec {
         }
     }
 
-    /** @param rest what did not fit into its slot because of a stack that is too large */
-    record Encoded(String slots, List<Stored> rest) {}
+    /** @param rest what one stack may not hold in storage */
+    record Encoded(String data, List<Stored> rest) {}
 
     private ItemCodec() {}
 
@@ -45,25 +47,56 @@ final class ItemCodec {
         return Base64.getDecoder().decode(text);
     }
 
-    static Encoded encode(PlayerContainer container, @Nullable ItemStack[] items, Logger log) {
-        StringBuilder slots = new StringBuilder();
-        List<Stored> rest = new ArrayList<>();
-        for (int slot = 0; slot < items.length; slot++) {
-            ItemStack item = items[slot];
-            if (item == null || item.isEmpty()) continue;
-            try {
-                byte[] first = item.asQuantity(Math.min(MAX_STORED, item.getAmount())).serializeAsBytes();
-                for (int left = item.getAmount() - MAX_STORED; left > 0; left -= MAX_STORED) {
-                    rest.add(new Stored(container, slot, item.asQuantity(Math.min(MAX_STORED, left)).serializeAsBytes()));
-                }
-                if (!slots.isEmpty()) slots.append(';');
-                slots.append(slot).append(':').append(encode(first));
-            } catch (RuntimeException e) {
-                // One item Minecraft itself cannot store must not keep the player from being saved
-                log.log(Level.SEVERE, "Minecraft cannot store the item in " + container + " slot " + slot + ": " + item, e);
-            }
+    /** All of an item as storable stacks. */
+    static List<Stored> parts(PlayerContainer container, int slot, @Nullable ItemStack item, Logger log) {
+        Encoded encoded = encode(container, slot, item, log);
+        if (encoded == null) return List.of();
+        List<Stored> out = new ArrayList<>(encoded.rest);
+        out.addFirst(new Stored(container, slot, decode(encoded.data)));
+        return out;
+    }
+
+    private static boolean storable(ItemStack item) {
+        try {
+            item.serializeAsBytes();
+            return true;
+        } catch (RuntimeException e) {
+            return false;
         }
-        return new Encoded(slots.toString(), rest);
+    }
+
+    /** {@code null} for an empty slot. */
+    static @Nullable Encoded encode(PlayerContainer container, int slot, @Nullable ItemStack item, Logger log) {
+        if (item == null || item.isEmpty()) return null;
+        try {
+            List<Stored> rest = new ArrayList<>();
+            ItemContainerContents contents = item.getData(DataComponentTypes.CONTAINER);
+            if (contents != null && !storable(item.asQuantity(1))) {
+                // One bad item must not cost the whole box. Stacks too big for a box are gone here already: Minecraft
+                // hands out nothing for them, not even when the box is placed
+                log.severe("The " + item.getType() + " in " + container + " slot " + slot + " contains items Minecraft"
+                        + " cannot store. They are lost, the rest of the box is saved.");
+                List<ItemStack> inside = new ArrayList<>(contents.contents());
+                for (int i = 0; i < inside.size(); i++) {
+                    ItemStack inner = inside.get(i);
+                    if (inner.isEmpty() || storable(inner)) continue;
+                    rest.addAll(parts(container, slot, inner, log));
+                    inside.set(i, ItemStack.empty());
+                }
+                item = item.clone();
+                item.setData(DataComponentTypes.CONTAINER, ItemContainerContents.containerContents(inside));
+            }
+            byte[] first = item.asQuantity(Math.min(MAX_STORED, item.getAmount())).serializeAsBytes();
+            for (int left = item.getAmount() - MAX_STORED; left > 0; left -= MAX_STORED) {
+                rest.add(new Stored(container, slot, item.asQuantity(Math.min(MAX_STORED, left)).serializeAsBytes()));
+            }
+            return new Encoded(encode(first), rest);
+        } catch (RuntimeException e) {
+            // One item Minecraft itself cannot store must not keep the player from being saved
+            log.log(Level.SEVERE, "Minecraft cannot store the item in " + container + " slot " + slot + ": "
+                    + item.getType() + " x" + item.getAmount(), e); // the item's own text fails for the same reason
+            return null;
+        }
     }
 
     static List<Stored> slots(PlayerContainer container, @Nullable String text) {

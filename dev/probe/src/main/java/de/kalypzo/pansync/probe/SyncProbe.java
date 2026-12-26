@@ -9,6 +9,8 @@ import de.kalypzo.pansync.event.PanSyncDeliveredEvent;
 import de.kalypzo.pansync.event.PanSyncItemUnreadableEvent;
 import de.kalypzo.pansync.event.PanSyncLoadEvent;
 import de.kalypzo.pansync.event.PanSyncReadyEvent;
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.ItemContainerContents;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -23,9 +25,11 @@ import net.kyori.adventure.nbt.BinaryTag;
 import net.kyori.adventure.nbt.CompoundBinaryTag;
 import net.kyori.adventure.nbt.ListBinaryTag;
 import net.kyori.adventure.nbt.TagStringIO;
+import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.entity.Item;
@@ -33,10 +37,17 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MenuType;
+import org.bukkit.inventory.Merchant;
+import org.bukkit.inventory.MerchantRecipe;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /** What the acceptance scenarios need to see and do on a server. Knows panSync only through its public API. */
 final class SyncProbe implements Listener {
@@ -49,6 +60,9 @@ final class SyncProbe implements Listener {
     private final PanSync sync;
     /** The numbers of the items PanSyncLoadEvent changes. A negative one makes the update of that item fail. */
     private List<Integer> update = List.of();
+    private @Nullable Inventory trade;
+    /** Points a player gets after dying, 0: as usual. */
+    private int deathExp;
 
     SyncProbe(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -89,6 +103,24 @@ final class SyncProbe implements Listener {
                 sync.give(UUID.fromString(args[1]), args[2], item).whenComplete((result, error) ->
                         log("give", "key", args[2], "result", error == null ? result.name() : error.toString()));
             }
+            // What a click in the recipe book leaves behind while the player still has the old local inventory
+            case "stale" -> {
+                Player player = player(args[1]);
+                player.getOpenInventory().getTopInventory().setItem(1, numbered("diamond", Integer.parseInt(args[2])));
+                player.setItemOnCursor(numbered("diamond", Integer.parseInt(args[3])));
+            }
+            case "view" -> player(args[1]).openInventory(args[3].equals("ender_chest")
+                    ? player(args[2]).getEnderChest() : player(args[2]).getInventory());
+            case "window" -> window(player(args[1]), args[2], numbered("diamond", Integer.parseInt(args[3])));
+            case "oversize" -> {
+                Player player = player(args[1]);
+                player.getInventory().setItem(0, numbered("diamond", 2701).asQuantity(150));
+                ItemStack box = numbered("shulker_box", 2702);
+                box.setData(DataComponentTypes.CONTAINER, ItemContainerContents.containerContents(List.of(
+                        numbered("emerald", 2703).asQuantity(120), numbered("oak_log", 2704))));
+                player.getInventory().setItem(1, box);
+            }
+            case "deathexp" -> deathExp = Integer.parseInt(args[1]);
             case "load" -> sync.load(UUID.fromString(args[1])).whenComplete((state, error) -> log("load", "result",
                     error != null ? error.toString() : state.map(s -> s.unreadable().size() + " unreadable, "
                             + Arrays.stream(s.inventory()).filter(Objects::nonNull).count() + " in inventory, "
@@ -96,6 +128,48 @@ final class SyncProbe implements Listener {
                             .orElse("empty")));
             default -> throw new IllegalArgumentException(args[0]);
         }
+    }
+
+    private static ItemStack numbered(String kind, int number) {
+        return Bukkit.getItemFactory().createItemStack("minecraft:" + kind + "[custom_data={pansync_test:" + number + "}]");
+    }
+
+    /** A window as other plugins open it, with an item of the player in it. */
+    private void window(Player player, String kind, ItemStack item) {
+        switch (kind) {
+            case "trade" -> {
+                trade = Bukkit.createInventory(null, 9);
+                player.openInventory(trade);
+            }
+            case "merchant" -> {
+                Merchant merchant = Bukkit.createMerchant();
+                MerchantRecipe recipe = new MerchantRecipe(ItemStack.of(Material.STONE), 9);
+                recipe.addIngredient(ItemStack.of(Material.BEDROCK));
+                merchant.setRecipes(List.of(recipe));
+                MenuType.MERCHANT.builder().merchant(merchant).build(player).open();
+            }
+            case "anvil" -> MenuType.ANVIL.create(player, Component.text("Probe")).open();
+            case "crafting" -> MenuType.CRAFTING.create(player, Component.text("Probe")).open();
+            default -> throw new IllegalArgumentException(kind);
+        }
+        var top = player.getOpenInventory().getTopInventory();
+        top.setItem(kind.equals("crafting") ? 1 : 0, item);
+        log("window", "kind", kind, "type", top.getType().name(), "location", String.valueOf(top.getLocation()));
+    }
+
+    /** As a trading plugin does it: what lies in the window goes back. */
+    @EventHandler
+    void closed(InventoryCloseEvent event) {
+        if (!event.getInventory().equals(trade)) return;
+        for (ItemStack item : trade.getContents()) if (item != null) event.getPlayer().getInventory().addItem(item);
+        trade.clear();
+    }
+
+    @EventHandler
+    void died(PlayerDeathEvent event) {
+        if (deathExp == 0) return;
+        event.setKeepLevel(false);
+        event.setNewExp(deathExp);
     }
 
     private static Player player(String name) {

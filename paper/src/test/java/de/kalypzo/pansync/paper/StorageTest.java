@@ -153,6 +153,27 @@ class StorageTest {
     }
 
     @Test
+    void oneSaveThatNeverArrivesOnlyKeepsItsOwnPlayerOut() throws IOException {
+        UUID other = UUID.randomUUID();
+        a.claim(PLAYER, "ta");
+        a.claim(other, "to");
+        a.keep(save("ta", 1, "too big", false));
+        database.tooBig.add(PLAYER);
+        Storage restarted = storage("a");
+        CompletableFuture<Void> done = restarted.recover();
+        for (int i = 0; i < 5 && !later.isEmpty(); i++) later.remove().run();
+        assertThat(done).isCompleted();
+        assertThat(database.of(other)).doesNotContainKey(Fields.HOLDER);
+        assertThat(holder()).as("nobody gets the old state").isEqualTo("a");
+        assertThat(files("a/pending")).hasSize(1);
+
+        database.tooBig.clear();
+        restarted.sendPending(token -> false).join();
+        assertThat(inventory()).isEqualTo("too big");
+        assertThat(holder()).as("released as well, although the save itself did not say so").isNull();
+    }
+
+    @Test
     void aBrokenFileDoesNotStopTheStart() throws IOException {
         Files.writeString(folder.resolve("a/pending/x.json"), "{");
         assertThat(a.recover()).isCompleted();

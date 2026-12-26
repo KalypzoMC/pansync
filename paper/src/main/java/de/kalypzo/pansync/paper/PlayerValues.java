@@ -55,7 +55,7 @@ final class PlayerValues {
         out.put(HEALTH, dead ? FULL : player.getHealth() + ";" + player.getAbsorptionAmount());
         out.put(HUNGER, dead ? "20;5.0;0.0" : player.getFoodLevel() + ";" + player.getSaturation() + ";" + player.getExhaustion());
         out.put(XP, dead && death != null && !death.getKeepLevel()
-                ? death.getNewLevel() + ";0.0;" + death.getNewTotalExp()
+                ? death.getNewLevel() + ";0.0;" + death.getNewTotalExp() + ";" + death.getNewExp()
                 : player.getLevel() + ";" + player.getExp() + ";" + player.getTotalExperience());
         out.put(ATTRIBUTES, attributes(player).toString());
         out.put(EFFECTS, dead ? "[]" : effects(player).toString());
@@ -95,6 +95,7 @@ final class PlayerValues {
             player.setLevel(Integer.parseInt(parts[0]));
             player.setExp(Float.parseFloat(parts[1]));
             player.setTotalExperience(Integer.parseInt(parts[2]));
+            if (parts.length > 3) player.giveExp(Integer.parseInt(parts[3])); // as the respawn would have done
         }
         String slot = values.get(HOTBAR_SLOT);
         if (slot != null) player.getInventory().setHeldItemSlot(Integer.parseInt(slot));

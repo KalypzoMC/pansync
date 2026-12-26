@@ -46,6 +46,7 @@ final class Lock implements Listener {
             PlayerMoveEvent.class, PlayerCommandPreprocessEvent.class, PlayerDropItemEvent.class,
             PlayerInteractEvent.class, PlayerInteractEntityEvent.class, PlayerInteractAtEntityEvent.class,
             PlayerArmorStandManipulateEvent.class, PlayerItemConsumeEvent.class, PlayerItemHeldEvent.class,
+            com.destroystokyo.paper.event.player.PlayerRecipeBookClickEvent.class,
             PlayerSwapHandItemsEvent.class, PlayerPickupArrowEvent.class, EntityPickupItemEvent.class,
             io.papermc.paper.event.player.PlayerPickBlockEvent.class,
             io.papermc.paper.event.player.PlayerPickEntityEvent.class,

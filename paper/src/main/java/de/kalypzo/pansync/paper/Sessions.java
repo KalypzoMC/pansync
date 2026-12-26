@@ -20,6 +20,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.server.PluginDisableEvent;
 import org.jspecify.annotations.Nullable;
 
 /** All players on this server. Main thread only. */
@@ -72,7 +73,13 @@ final class Sessions implements Listener {
     }
 
     void tick() {
-        for (Session session : List.copyOf(sessions.values())) session.tick();
+        for (Session session : List.copyOf(sessions.values())) {
+            try {
+                session.tick();
+            } catch (RuntimeException | LinkageError e) {
+                context.log().log(Level.SEVERE, "Could not save " + session.player.getName(), e); // the others still are
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -95,6 +102,16 @@ final class Sessions implements Listener {
         if (session == null) return;
         sessions.remove(event.getPlayer().getUniqueId());
         session.quit();
+    }
+
+    /**
+     * The server stops, and the first plugin goes. While all of them still listen they can give back what lies in their
+     * windows; later the server closes those without anybody noticing.
+     */
+    @EventHandler
+    void pluginDisabled(PluginDisableEvent event) {
+        if (!context.plugin().getServer().isStopping()) return;
+        for (Session session : sessions.values()) session.closeWindow();
     }
 
     /** All files first, then the database, and waits for it: afterwards nothing runs here any more. */

@@ -21,8 +21,10 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
@@ -52,6 +54,10 @@ final class Storage {
     private final Logger log;
     private final Executor later;
     private volatile boolean closed;
+    /** Sessions of the run before. No newer save of them can be on its way. */
+    private final Set<String> lastRun = ConcurrentHashMap.newKeySet();
+    /** Sessions whose save failed and was reported. */
+    private final Set<String> reported = ConcurrentHashMap.newKeySet();
 
     /** @param later runs a task after the pause between two attempts */
     Storage(PlayerService players, String node, Path folder, Logger log, Executor later) {
@@ -130,7 +136,8 @@ final class Storage {
                     if (outcome == Outcome.LOST) {
                         write(late, save);
                         log.severe("Player " + save.player() + " no longer belonged to this server. The state was not"
-                                + " saved, it lies in " + late.resolve(name(save)));
+                                + " saved, it lies in " + late.resolve(name(save)) + ". Compare it with what the player has"
+                                + " now before using it: after a long outage it can be in the database already.");
                     }
                     forget(save, save.no());
                 });
@@ -203,8 +210,9 @@ final class Storage {
         }
     }
 
-    /** Sends the waiting saves of all sessions that are over. Fails if one of them has to wait longer. */
-    CompletableFuture<Void> sendPending(Predicate<String> active) {
+    /** Sends the waiting saves of all sessions that are over. @return the tokens of those that have to wait longer */
+    CompletableFuture<Set<String>> sendPending(Predicate<String> active) {
+        Set<String> stuck = ConcurrentHashMap.newKeySet();
         List<CompletableFuture<?>> sent = new ArrayList<>();
         for (Path file : files()) {
             Save save;
@@ -219,17 +227,36 @@ final class Storage {
                 continue;
             }
             if (active.test(save.token())) continue;
-            sent.add(save(save, Fields.VALUES.keySet().stream().filter(save.values()::containsKey).toList())
-                    .thenAccept(outcome -> log.info("Caught up on a save of " + save.player() + ": " + outcome)));
+            sent.add(step(() -> save(save, Fields.VALUES.keySet().stream().filter(save.values()::containsKey).toList()))
+                    .handle((outcome, error) -> {
+                        if (error == null) {
+                            log.info("Caught up on a save of " + save.player() + ": " + outcome);
+                            if (lastRun.contains(save.token()) && !save.release()) giveBack(save.player(), save.token(), 0);
+                            return null;
+                        }
+                        stuck.add(save.token());
+                        if (reported.add(save.token())) {
+                            log.warning("Player " + save.player() + " cannot play anywhere until " + file
+                                    + " is in the database. It is sent again and again: " + error);
+                        }
+                        return null;
+                    }));
         }
-        return CompletableFuture.allOf(sent.toArray(CompletableFuture[]::new));
+        return CompletableFuture.allOf(sent.toArray(CompletableFuture[]::new)).thenApply(v -> stuck);
     }
 
     // ---------- start ----------
 
-    /** Catches up on what the last run left behind: first its saves, then its players. Completes once all is done. */
+    /**
+     * Catches up on what the last run left behind: first its saves, then its players. Completes once only players are
+     * left whose save the database does not take.
+     */
     CompletableFuture<Void> recover() {
         CompletableFuture<Void> done = new CompletableFuture<>();
+        for (Path file : files()) {
+            String[] name = file.getFileName().toString().split("_");
+            if (name.length == 3) lastRun.add(name[1]);
+        }
         players.index(Fields.HOLDER); // only speed, the query works without
         recover(done, 0);
         return done;
@@ -237,7 +264,7 @@ final class Storage {
 
     private void recover(CompletableFuture<Void> done, int round) {
         if (closed) return;
-        step(() -> sendPending(token -> false).thenCompose(v -> releaseHeld())).whenComplete((left, error) -> {
+        step(() -> sendPending(token -> false).thenCompose(this::releaseHeld)).whenComplete((left, error) -> {
             if (error == null && !left) {
                 done.complete(null);
                 return;
@@ -258,14 +285,15 @@ final class Storage {
     }
 
     /** {@code true} if there were any, so that it looks again. */
-    private CompletableFuture<Boolean> releaseHeld() {
+    private CompletableFuture<Boolean> releaseHeld(Set<String> stuck) {
         return players.query().where(Fields.HOLDER, eq(node)).limit(HELD_PER_QUERY).fetch().thenCompose(held -> {
             List<CompletableFuture<Boolean>> released = new ArrayList<>();
             for (Doc doc : held) {
-                doc.find(Fields.TOKEN).ifPresent(token -> released.add(release(UUID.fromString(doc.id()), token)));
+                doc.find(Fields.TOKEN).filter(token -> !stuck.contains(token))
+                        .ifPresent(token -> released.add(release(UUID.fromString(doc.id()), token)));
             }
-            if (!held.isEmpty()) log.info("Releasing " + held.size() + " players the last run still held");
-            return CompletableFuture.allOf(released.toArray(CompletableFuture[]::new)).thenApply(v -> !held.isEmpty());
+            if (!released.isEmpty()) log.info("Releasing " + released.size() + " players the last run still held");
+            return CompletableFuture.allOf(released.toArray(CompletableFuture[]::new)).thenApply(v -> !released.isEmpty());
         });
     }
 

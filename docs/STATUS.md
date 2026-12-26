@@ -35,8 +35,8 @@
 - **Nach der Übernahme liest panSync frisch**, obwohl der Stand im Speicher in 300 Wechseln nie veraltet war. Zugesagt ist es nicht.
 - **Item am Mauszeiger und in Handwerksfeldern** (auch Amboss, Webstuhl, Händler) kommt beim Gehen ins Inventar, sonst in die Zustellung.
 - **Verspätete Saves** liegen als Datei in `plugins/panSync/late`, weil es noch keine Snapshots gibt.
-- **Texte für Spieler** sind fest und deutsch.
-- **Lizenz MIT** wie bei Pantheon, denn Maven Central verlangt eine. Vom Nutzer noch nicht bestätigt.
+- **Texte für Spieler** sind fest und deutsch. Vom Nutzer bestätigt.
+- **Lizenz MIT** wie bei Pantheon, denn Maven Central verlangt eine. Vom Nutzer bestätigt.
 - **Codestand der Abnahme:** Hash über `api`, `paper`, `dev`, `gradle` und die Gradle-Dateien. Berichte ändern ihn nicht.
 - **Vier Szenarien ergänzt:** `freigabe`, `tod`, `fremde-fenster` und `uebergroesse`.
 - **Feste IP-Adressen im Testnetz:** Docker tauscht sie nach einem Neustart sonst, und Velocity merkt sich die alten. Ein Spieler landete so auf dem falschen Server.
@@ -46,7 +46,7 @@
 
 ## Bekannte Grenzen
 - Harter Absturz: Es fehlt, was seit dem letzten Save passiert ist (höchstens rund eine Minute). Ein Item, das kurz vorher zwischen zwei Spielern oder Spieler und Kiste gewechselt hat, kann doppelt sein oder fehlen. Vom Nutzer nicht ausdrücklich bestätigt.
-- Node-ID und `plugins/panSync` müssen Neustarts und Farmwelt-Resets überleben. Vom Nutzer nicht ausdrücklich bestätigt.
+- Node-ID und `plugins/panSync` müssen Neustarts und Farmwelt-Resets überleben. Die feste Node-ID hat der Nutzer bestätigt, den Ordner noch nicht.
 - Die Liste der vergebenen `give`-Schlüssel wächst mit jedem Geschenk um rund 40 Bytes pro Spieler.
 - Liegt beim harten Absturz ein Item schon länger in Amboss, Werkbank oder einem ähnlichen Block, fehlt es. Beim normalen Gehen und Stoppen bleibt es erhalten.
 - Gibt ein Plugin Items aus seinem Fenster erst einen Tick nach dem Schließen zurück, fehlen sie beim Gehen und Stoppen.

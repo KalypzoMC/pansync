@@ -1,0 +1,33 @@
+closed:
+  starting: "The server is still tidying up. Please try again in a moment."
+  not-imported: "The server is being switched over. Please try again later."
+  restart: "The server is restarting."
+
+session:
+  not-released: "Your previous server has not saved your data yet. Please try again in a moment."
+  newer-version: "Your data comes from a newer Minecraft version than this server."
+  load-failed: "Your data could not be loaded. It is still stored unchanged, please contact the team."
+  import-failed: "Your data could not be taken over. It is still stored unchanged, please contact the team."
+  taken-away: "Your data belongs to another server by now. Please reconnect."
+  hidden-items:
+    one: "This server cannot show one of your items. It stays safely stored."
+    other: "This server cannot show <count> of your items. They stay safely stored."
+
+release:
+  free: "<player> does not belong to any server right now."
+  confirm: "<player> belongs to the server <server>. Release only if that server is not coming back: what the player did there since the last save gets lost or can be duplicated. Confirm with: <highlight>/pansync release <player> confirm"
+  done: "<player> is free, before that on <server>."
+  changed: "<player> has switched servers meanwhile, nothing changed."
+  no-answer: "The database does not answer: <reason>"
+
+import:
+  started: "Import started, the result will be in the console shortly."
+  check-started: "Test run started, the result will be in the console shortly."
+  running: "An import is already running."
+  confirm-skip: "Without an import all players in the whole network start with the inventory the first server they join still knows from earlier. Confirm with: <highlight>/pansync import skip confirm"
+  config-found: "Careful: there is a HuskSync config here!"
+  skipped: "No import, all servers open."
+  already-settled: "The import was settled already."
+  player-skipped: "<player> starts with an empty inventory, an empty ender chest and without XP."
+  player-not-failed: "<player> has not failed, nothing changed."
+  accepted: "The next /pansync import run takes <player> over in spite of the losses."

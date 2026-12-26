@@ -1,0 +1,7 @@
+# Leaf stops on its first start until this file exists. Auto update stays off, the build is pinned in fetch-jars.sh.
+maven-central-mirrors:
+- https://maven-central.storage-download.googleapis.com/maven2/
+download-retries: 2
+auto-update:
+  enabled: false
+  channel: stable

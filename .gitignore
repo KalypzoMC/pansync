@@ -1,0 +1,17 @@
+dev/jars/
+dev/private/
+dev/client/run/
+build/
+.gradle*/
+__pycache__/
+.kotlin/
+.idea/
+.superpowers/
+.claude/
+
+# Internal working documents, not for the public repo
+docs/AUFTRAG.md
+docs/STATUS.md
+docs/szenarien.json
+docs/superpowers/
+docs/testlaeufe/

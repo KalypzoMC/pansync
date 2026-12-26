@@ -1,0 +1,6 @@
+# Modern forwarding from Velocity, same test value as dev/velocity/forwarding.secret. Paper fills in the rest.
+proxies:
+  velocity:
+    enabled: true
+    online-mode: false
+    secret: 'pansync-dev-secret'

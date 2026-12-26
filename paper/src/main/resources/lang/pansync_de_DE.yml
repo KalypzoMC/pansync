@@ -1,0 +1,33 @@
+closed:
+  starting: "Der Server räumt noch auf. Bitte versuche es gleich noch einmal."
+  not-imported: "Der Server wird gerade umgestellt. Bitte versuche es später noch einmal."
+  restart: "Der Server wird neu gestartet."
+
+session:
+  not-released: "Dein vorheriger Server hat deine Daten noch nicht gespeichert. Bitte versuche es gleich noch einmal."
+  newer-version: "Deine Daten stammen von einer neueren Minecraft-Version als dieser Server."
+  load-failed: "Deine Daten konnten nicht geladen werden. Sie sind unverändert gespeichert, bitte melde dich beim Team."
+  import-failed: "Deine Daten konnten nicht übernommen werden. Sie sind unverändert gespeichert, bitte melde dich beim Team."
+  taken-away: "Deine Daten gehören inzwischen einem anderen Server. Bitte verbinde dich neu."
+  hidden-items:
+    one: "Ein Item kann dieser Server nicht anzeigen. Es bleibt sicher gespeichert."
+    other: "<count> Items kann dieser Server nicht anzeigen. Sie bleiben sicher gespeichert."
+
+release:
+  free: "<player> gehört gerade keinem Server."
+  confirm: "<player> gehört dem Server <server>. Gib nur frei, wenn dieser Server nicht wiederkommt: Was der Spieler dort seit dem letzten Speichern getan hat, geht verloren oder kann doppelt sein. Bestätigen mit: <highlight>/pansync release <player> confirm"
+  done: "<player> ist frei, vorher bei <server>."
+  changed: "<player> hat inzwischen den Server gewechselt, nichts geändert."
+  no-answer: "Die Datenbank antwortet nicht: <reason>"
+
+import:
+  started: "Import gestartet, das Ergebnis steht gleich in der Konsole."
+  check-started: "Probelauf gestartet, das Ergebnis steht gleich in der Konsole."
+  running: "Es läuft schon ein Import."
+  confirm-skip: "Ohne Import fangen alle Spieler im ganzen Netz mit dem Inventar an, das der erste betretene Server noch von früher kennt. Bestätigen mit: <highlight>/pansync import skip confirm"
+  config-found: "Achtung: Hier liegt eine HuskSync-Config!"
+  skipped: "Der Import entfällt, alle Server öffnen."
+  already-settled: "Der Import war schon erledigt."
+  player-skipped: "<player> fängt mit leerem Inventar, leerer Enderchest und ohne XP an."
+  player-not-failed: "<player> ist nicht fehlgeschlagen, nichts geändert."
+  accepted: "Beim nächsten /pansync import run wird <player> trotz der Verluste übernommen."

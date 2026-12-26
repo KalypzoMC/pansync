@@ -1,0 +1,155 @@
+# Local test network of panSync, public test values only. See dev/README.md.
+name: pansync-dev
+
+x-paper: &paper
+  image: itzg/minecraft-server:java25
+  restart: "no"
+  depends_on:
+    agora:
+      condition: service_healthy
+  environment: &paper-env
+    EULA: "TRUE" # accepted by the user for these test servers
+    TYPE: CUSTOM
+    CUSTOM_SERVER: /jars/server.jar
+    VERSION: "26.3"
+    MEMORY: ${SERVER_MEMORY:-1536M}
+    ONLINE_MODE: "FALSE"
+    LEVEL_TYPE: minecraft:flat
+    GENERATOR_SETTINGS: >-
+      {"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+    DIFFICULTY: easy # peaceful would refill hunger
+    MODE: survival
+    SPAWN_PROTECTION: "0"
+    VIEW_DISTANCE: "4"
+    SIMULATION_DISTANCE: "4"
+    ALLOW_NETHER: "FALSE"
+    ENABLE_RCON: "TRUE"
+    BROADCAST_RCON_TO_OPS: "FALSE"
+    PANTHEON_AGORA_ADDRESS: agora:9090
+    PANTHEON_BACKEND: agora
+    PANTHEON_LOGIN_TIMEOUT_MS: "5000"
+  healthcheck: # the image checks only every 30 s
+    test: ["CMD", "mc-health"]
+    interval: 3s
+    timeout: 10s
+    retries: 60
+  stop_grace_period: 60s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: agora
+      POSTGRES_USER: agora
+      POSTGRES_PASSWORD: agora
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agora -d agora"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  agora:
+    # 0.3.2, by digest: the tag could not be pulled on 2026-12-26
+    image: ghcr.io/kalypzomc/agora@sha256:4a1b24ee75c8dd61132f07a62dccc88a99c513fee6878ff56ac6ba433043e150
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AGORA_PORT: "9090"
+      AGORA_DB_URL: jdbc:postgresql://postgres:5432/agora
+      AGORA_DB_USER: agora
+      AGORA_DB_PASSWORD: agora
+      AGORA_TOKENS_FILE: /etc/agora/tokens.txt
+      AGORA_PAPER_WELCOME_DELAY_MS: "15000"
+    volumes:
+      - ./agora/tokens.txt:/etc/agora/tokens.txt:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9090"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+      start_period: 5s
+    stop_grace_period: 20s
+
+  proxy:
+    image: itzg/mc-proxy:java25
+    restart: "no"
+    depends_on:
+      agora:
+        condition: service_healthy
+    environment:
+      TYPE: VELOCITY
+      VERSION: "4.3.1"
+      MEMORY: 384m
+      ENABLE_RCON: "FALSE"
+      PANTHEON_AGORA_ADDRESS: agora:9090
+      PANTHEON_NODE_ID: proxy
+      PANTHEON_AGORA_TOKEN: dev-token-proxy
+    volumes:
+      - ./velocity/velocity.toml:/config/velocity.toml:ro
+      - ./velocity/forwarding.secret:/config/forwarding.secret:ro
+      - ./jars/pantheon-velocity-0.7.0.jar:/plugins/pantheon-velocity.jar:ro
+    ports:
+      - "127.0.0.1:25565:25577"
+
+  citybuild:
+    <<: *paper
+    environment:
+      <<: *paper-env
+      MOTD: citybuild
+      PANTHEON_NODE_ID: citybuild
+      PANTHEON_AGORA_TOKEN: dev-token-citybuild
+      DATAPACKS: /datapacks/totorix-song # only here: farmwelt cannot read the disc
+    volumes:
+      - citybuild-data:/data
+      - ./paper/config:/config:ro
+      - ./private:/private:ro
+      - ./jars/${SERVER_JAR:-leaf-26.3-44.jar}:/jars/server.jar:ro
+      - ./jars/pantheon-paper-0.7.0.jar:/plugins/pantheon-paper.jar:ro
+      - ./jars/craft-engine-paper-plugin-26.11.jar:/plugins/craft-engine.jar:ro
+      - ./testkit/datapack:/datapacks:ro
+      - ./jars/craftengine-citybuild.yml:/plugins/CraftEngine/config.yml:ro
+      - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
+    networks:
+      default:
+        ipv4_address: 172.29.77.11
+    ports:
+      - "127.0.0.1:8163:8163" # CraftEngine's resource pack
+
+  farmwelt:
+    <<: *paper
+    environment:
+      <<: *paper-env
+      MOTD: farmwelt
+      PANTHEON_NODE_ID: farmwelt
+      PANTHEON_AGORA_TOKEN: dev-token-farmwelt
+    volumes:
+      - farmwelt-data:/data
+      - ./paper/config:/config:ro
+      - ./private:/private:ro
+      - ./jars/${SERVER_JAR:-leaf-26.3-44.jar}:/jars/server.jar:ro
+      - ./jars/pantheon-paper-0.7.0.jar:/plugins/pantheon-paper.jar:ro
+      - ./jars/craft-engine-paper-plugin-26.11.jar:/plugins/craft-engine.jar:ro
+      - ./jars/craftengine-farmwelt.yml:/plugins/CraftEngine/config.yml:ro
+      - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ../paper/build/libs/pansync-paper-0.1.0-SNAPSHOT.jar:/plugins/panSync.jar:ro
+    networks:
+      default:
+        ipv4_address: 172.29.77.12
+    ports:
+      - "127.0.0.1:8164:8164" # CraftEngine's resource pack
+
+networks:
+  default: # fixed: after a restart Docker may swap addresses, and Velocity remembers the old ones for a while
+    ipam:
+      config:
+        - subnet: 172.29.77.0/24
+          ip_range: 172.29.77.128/25
+
+volumes:
+  postgres-data:
+  citybuild-data:
+  farmwelt-data:

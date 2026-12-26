@@ -1,0 +1,4 @@
+# Local test network only: public test values, never use them in production.
+proxy=dev-token-proxy
+citybuild=dev-token-citybuild
+farmwelt=dev-token-farmwelt

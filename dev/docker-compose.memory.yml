@@ -1,0 +1,12 @@
+# On top of docker-compose.yml, for real player data: it is gone with "down" and never reaches the disk.
+x-memory: &memory
+  driver: local
+  driver_opts:
+    type: tmpfs
+    device: tmpfs
+    o: size=1500m
+
+volumes:
+  postgres-data: *memory
+  citybuild-data: *memory
+  farmwelt-data: *memory

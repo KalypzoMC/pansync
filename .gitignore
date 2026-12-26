@@ -1,0 +1,9 @@
+dev/jars/
+dev/private/
+dev/client/run/
+build/
+.gradle*/
+__pycache__/
+.kotlin/
+.idea/
+.superpowers/

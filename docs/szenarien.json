@@ -1,0 +1,142 @@
+[
+  {
+    "id": "shulker-inventar",
+    "ablauf": "Gefüllte Shulkerkiste (27 nummerierte Stapel) im Inventar, A wechselt citybuild -> farmwelt -> citybuild",
+    "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "shulker-enderchest",
+    "ablauf": "Dieselbe Kiste liegt in der Enderchest, A öffnet sie nach dem Wechsel auf farmwelt",
+    "erwartet": "Alle 27 Slots gleich, geprüft über Client, Server und Datenbank",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "shulker-aendern",
+    "ablauf": "A nimmt auf farmwelt ein Item aus der Shulkerkiste, legt ein anderes hinein und wechselt zurück",
+    "erwartet": "Die Änderung ist auf citybuild sichtbar, kein Item doppelt oder weg",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "craftengine-einzeln",
+    "ablauf": "CraftEngine-Item aus den Default-Assets in Inventar und Enderchest, Wechsel hin und zurück",
+    "erwartet": "ID und Komponenten gleich, CraftEngine erkennt das Item, Aussehen im Screenshot gleich",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "craftengine-shulker",
+    "ablauf": "CraftEngine-Items in Shulkerkisten, je eine in Inventar und Enderchest, Wechsel hin und zurück",
+    "erwartet": "ID und Komponenten gleich, CraftEngine erkennt die Items",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "craftengine-fehlt",
+    "ablauf": "Das CraftEngine-Item ist auf farmwelt nicht definiert, A wechselt hin und zurück",
+    "erwartet": "Auf citybuild ist das Item wieder vollständig da",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "unlesbares-item",
+    "ablauf": "Schallplatte mit nur auf citybuild registriertem Song, einzeln und in einer Shulkerkiste, Wechsel hin und zurück",
+    "erwartet": "PanSyncItemUnreadableEvent auf farmwelt, auf citybuild alles wieder vollständig",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "uebrige-daten",
+    "ablauf": "HP, Attribute, XP, Hunger, Effekte, Spielmodus, PDC und Hotbar-Slot, Wechsel hin und zurück",
+    "erwartet": "Alle Werte gleich",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "sperre",
+    "ablauf": "A versucht während des Ladens Items zu bewegen, zu werfen, aufzuheben und zu benutzen",
+    "erwartet": "Nichts davon wirkt, danach ist der Stand vollständig",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "mauszeiger",
+    "ablauf": "A wechselt mit einem Item am Mauszeiger und offenem Inventar",
+    "erwartet": "Das Item ist genau einmal da",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "schnelle-wechsel",
+    "ablauf": "A und B wechseln je 20-mal direkt hintereinander, gegenläufig",
+    "erwartet": "Beide Stände vollständig, kein Kick",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "abbruch-im-wechsel",
+    "ablauf": "A trennt mitten im Wechsel die Verbindung und loggt sich neu ein",
+    "erwartet": "Stand vollständig, Spieler nicht gesperrt",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "absturz",
+    "ablauf": "citybuild wird per kill beendet, während A mit gespeichertem Stand online ist, und startet neu",
+    "erwartet": "Bis zum Neustart kein alter Stand auf farmwelt, danach der letzte gespeicherte Stand",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "server-haengt",
+    "ablauf": "citybuild ist pausiert, A versucht auf farmwelt zu kommen",
+    "erwartet": "Kick nach 10 Sekunden, nach dem Fortsetzen Stand vollständig",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "agora-weg",
+    "ablauf": "Agora ist beim Quit von A nicht erreichbar und kommt später zurück",
+    "erwartet": "Der Save wird nachgeholt, kein neuerer Stand überschrieben",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "geordneter-stopp",
+    "ablauf": "citybuild wird mit zwei Spielern online normal gestoppt",
+    "erwartet": "Beide Stände vollständig auf farmwelt",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "afk",
+    "ablauf": "A steht zwei Minuten still",
+    "erwartet": "Inventar und Enderchest werden nicht erneut geschrieben",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "api-update",
+    "ablauf": "Test-Plugin ändert per updateItems ein Item in einer Shulkerkiste",
+    "erwartet": "Nur dieses Item ist geändert, unveränderte Kisten bleiben bytegleich",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "api-give",
+    "ablauf": "give mit demselben Schlüssel zweimal, an Spieler hier, auf dem anderen Server und offline",
+    "erwartet": "Das Item kommt genau einmal an",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "paper",
+    "ablauf": "Szenarien shulker-inventar, shulker-enderchest und craftengine-shulker auf Paper statt Leaf",
+    "erwartet": "Gleiches Ergebnis",
+    "passes": false,
+    "laeufe": []
+  }
+]

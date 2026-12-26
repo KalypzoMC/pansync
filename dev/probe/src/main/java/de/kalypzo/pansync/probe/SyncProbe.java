@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -46,8 +47,8 @@ final class SyncProbe implements Listener {
 
     private final JavaPlugin plugin;
     private final PanSync sync;
-    /** The number of the item PanSyncLoadEvent changes, 0 for none. */
-    private int update;
+    /** The numbers of the items PanSyncLoadEvent changes. A negative one makes the update of that item fail. */
+    private List<Integer> update = List.of();
 
     SyncProbe(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -71,7 +72,7 @@ final class SyncProbe implements Listener {
                 });
             }
             case "loose" -> write("loose", loose());
-            case "update" -> update = Integer.parseInt(args[1]);
+            case "update" -> update = Arrays.stream(args).skip(1).map(Integer::valueOf).toList();
             case "pdc" -> player(args[1]).getPersistentDataContainer().set(PDC, PersistentDataType.STRING, args[2]);
             case "body" -> {
                 Player player = player(args[1]);
@@ -90,8 +91,8 @@ final class SyncProbe implements Listener {
             }
             case "load" -> sync.load(UUID.fromString(args[1])).whenComplete((state, error) -> log("load", "result",
                     error != null ? error.toString() : state.map(s -> s.unreadable().size() + " unreadable, "
-                            + java.util.Arrays.stream(s.inventory()).filter(Objects::nonNull).count() + " in inventory, "
-                            + java.util.Arrays.stream(s.enderChest()).filter(Objects::nonNull).count() + " in ender chest")
+                            + Arrays.stream(s.inventory()).filter(Objects::nonNull).count() + " in inventory, "
+                            + Arrays.stream(s.enderChest()).filter(Objects::nonNull).count() + " in ender chest")
                             .orElse("empty")));
             default -> throw new IllegalArgumentException(args[0]);
         }
@@ -245,13 +246,15 @@ final class SyncProbe implements Listener {
 
     @EventHandler
     void load(PanSyncLoadEvent event) {
-        if (update == 0) return;
+        if (update.isEmpty()) return;
         event.updateItems(item -> {
             if (item.getPersistentDataContainer().has(UPDATED)) return item;
             try {
                 CompoundBinaryTag data = ItemProbe.read(item.serializeAsBytes()).getCompound("components")
                         .getCompound("minecraft:custom_data");
-                if (data.getInt("pansync_test") == update) {
+                int number = data.getInt("pansync_test");
+                if (update.contains(-number) && number != 0) throw new IllegalStateException("on purpose, item " + number);
+                if (update.contains(number)) {
                     item.editPersistentDataContainer(pdc -> pdc.set(UPDATED, PersistentDataType.INTEGER, 1));
                 }
             } catch (IOException e) {

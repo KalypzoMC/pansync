@@ -101,7 +101,23 @@ class Client:
 
     def crash(self) -> None:
         """The connection breaks off without a goodbye."""
-        os.kill(self.pid(), signal.SIGKILL)
+        pid = self.pid()
+        os.kill(pid, signal.SIGKILL)
+        end = time.time() + 10
+        while time.time() < end and pathlib.Path(f"/proc/{pid}/exe").exists():  # start.sh would find it still running
+            time.sleep(0.02)
+
+    def answering(self, seconds: float) -> None:
+        """Waits until a client that was just started can be asked."""
+        end = time.time() + seconds
+        while True:
+            try:
+                self.status()
+                return
+            except OSError:
+                if time.time() > end:
+                    raise
+                time.sleep(0.5)
 
     def in_world(self) -> bool:
         return self.status().get("server") in TEST_NET

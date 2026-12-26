@@ -169,6 +169,16 @@ def start(service: str, wait: bool = True) -> None:
         _wait([service], START_SECONDS)
 
 
+def heal() -> None:
+    """Whatever the last scenario left stopped or frozen runs again."""
+    states = {c["Service"]: c["State"] for c in _ps()}
+    for service in SERVICES:
+        if states.get(service) == "paused":
+            unpause(service)
+        elif states.get(service) != "running":
+            start(service)
+
+
 def restart(*services: str) -> None:
     """Orderly, all at the same time. The servers load new plugin jars this way."""
     with concurrent.futures.ThreadPoolExecutor() as pool:

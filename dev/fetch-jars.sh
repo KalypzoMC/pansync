@@ -10,6 +10,12 @@ release() { # repo tag file
   [[ -s jars/$3 ]] || gh release download "$2" -R "$1" -p "$3" -D jars
 }
 release Winds-Studio/Leaf ver-26.3 leaf-26.3-44.jar
+if [[ ! -s jars/paper-26.3-273.jar ]]; then # only for the scenario "paper"
+  sum=2279e4e07120679c8847eee24565b37494b8189b7fd9f33767a3757f2f041364
+  curl -fsSL -o jars/paper.part "https://fill-data.papermc.io/v1/objects/$sum/paper-26.3-273.jar"
+  echo "$sum  jars/paper.part" | sha256sum -c --quiet
+  mv jars/paper.part jars/paper-26.3-273.jar
+fi
 release KalypzoMC/pantheon v0.7.0 pantheon-paper-0.7.0.jar
 release KalypzoMC/pantheon v0.7.0 pantheon-velocity-0.7.0.jar
 [[ -s "jars/$(basename "$FIM")" ]] || cp "$FIM" jars/

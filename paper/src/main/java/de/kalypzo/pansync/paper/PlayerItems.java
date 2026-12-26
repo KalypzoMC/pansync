@@ -71,9 +71,16 @@ final class PlayerItems {
             known.put(container, new Known(copy(items), new ItemCodec.Encoded(text == null ? "" : text, List.of())));
         }
         kept = new ArrayList<>();
+        List<Readable> displaced = new ArrayList<>();
         for (ItemCodec.Stored stored : homeless) {
-            ItemCodec.Stored left = place(stored, loaded.get(stored.container()));
-            if (left != null) kept.add(left);
+            Readable item = read(stored);
+            if (item == null) kept.add(stored);
+            else if (!put(item.item, loaded.get(stored.container()), stored.slot(), stored.slot() + 1)) displaced.add(item);
+        }
+        // Only now, so that nobody takes the slot of another one
+        for (Readable item : displaced) {
+            @Nullable ItemStack[] items = loaded.get(item.stored.container());
+            if (!put(item.item, items, 0, Math.min(items.length, MAIN_SLOTS))) kept.add(item.stored);
         }
         changed.forEach(known::remove);
 
@@ -83,26 +90,28 @@ final class PlayerItems {
         player.updateInventory();
     }
 
-    /** @return what stays stored, or {@code null} if the item has a slot now */
-    private ItemCodec.@Nullable Stored place(ItemCodec.Stored stored, @Nullable ItemStack[] items) {
-        ItemStack item;
+    private record Readable(ItemCodec.Stored stored, ItemStack item) {}
+
+    /** {@code null}: it stays stored as it is. */
+    private @Nullable Readable read(ItemCodec.Stored stored) {
         try {
-            item = ItemCodec.read(stored.data(), version);
+            return new Readable(stored, ItemCodec.read(stored.data(), version));
         } catch (ItemCodec.UnreadableException e) {
             CompoundBinaryTag rescued = rescue(stored, e.getMessage());
-            if (rescued == null) return stored;
-            stored = new ItemCodec.Stored(stored.container(), stored.slot(), ItemNbt.bytes(rescued));
-            item = ItemStack.deserializeBytes(stored.data()); // the rescue has just read it
+            if (rescued == null) return null;
+            ItemCodec.Stored fixed = new ItemCodec.Stored(stored.container(), stored.slot(), ItemNbt.bytes(rescued));
+            return new Readable(fixed, ItemStack.deserializeBytes(fixed.data())); // the rescue has just read it
         }
-        int slot = stored.slot();
-        if (slot >= items.length || items[slot] != null) {
-            slot = 0;
-            int end = Math.min(items.length, MAIN_SLOTS);
-            while (slot < end && items[slot] != null) slot++;
-            if (slot == end) return stored;
+    }
+
+    /** Into the first free slot of the range. */
+    static boolean put(ItemStack item, @Nullable ItemStack[] items, int from, int to) {
+        for (int slot = from; slot < Math.min(to, items.length); slot++) {
+            if (items[slot] != null) continue;
+            items[slot] = item;
+            return true;
         }
-        items[slot] = item;
-        return null;
+        return false;
     }
 
     private @Nullable CompoundBinaryTag rescue(ItemCodec.Stored stored, String reason) {

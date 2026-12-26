@@ -13,6 +13,7 @@ import net
 OTHER = {"citybuild": "farmwelt", "farmwelt": "citybuild"}
 NUMBER = re.compile(r"pansync_test:(\d+)")
 DATA = "/data/plugins/Probe"
+PLACE = {fim.A.name: 0, fim.B.name: 10}  # x of the player, far enough apart to never click each other
 
 
 # ---------- items ----------
@@ -38,7 +39,11 @@ def full_box(number: int) -> tuple[str, list[int]]:
 
 def put(client: fim.Client, slot: str, text: str) -> None:
     """slot as in /item, for example hotbar.0 or enderchest.4"""
-    answer = run(where(client), f"item replace entity {client.name} {slot} with {text}")
+    put_on(where(client), client, slot, text)
+
+
+def put_on(server: str, client: fim.Client, slot: str, text: str) -> None:
+    answer = run(server, f"item replace entity {client.name} {slot} with {text}")
     if "Replaced" not in answer:
         raise net.NetError(f"item replace {slot}: {answer}")
 
@@ -59,6 +64,11 @@ def custom(client: fim.Client, item_id: str, count: int = 1) -> None:
 
 def where(client: fim.Client) -> str | None:
     return next((s for s in net.SERVERS if client.name in net.rcon(s, "list")), None)
+
+
+def where_running(client: fim.Client, servers: list[str]) -> str | None:
+    """Like where, while the other server cannot answer."""
+    return next((s for s in servers if client.name in net.rcon(s, "list")), None)
 
 
 def _probe(server: str, command: str, file: str):
@@ -150,6 +160,12 @@ def stored(client: fim.Client) -> dict:
     return out
 
 
+def raw_slots(client: fim.Client) -> dict[str, str]:
+    """The stored inventory: slot -> bytes as text."""
+    text = net.sql(f"select data->>'inventory' from pantheon_player where namespace = 'pansync_items' and player = '{client.uuid}'")
+    return dict(entry.split(":") for entry in text.split(";") if entry)
+
+
 def in_database(client: fim.Client) -> list[int]:
     data = stored(client)
     return numbers({k: data[k] for k in ("inventory", "ender_chest", "unreadable", "queue")})
@@ -170,20 +186,33 @@ def switch(client: fim.Client, target: str, seconds: float = 12) -> None:
     client.wait_in_world(10)
 
 
+RESET = ("clear {p}", "effect clear {p}", "gamemode survival {p}", "xp set {p} 0 levels", "xp set {p} 0 points",
+         "attribute {p} max_health base reset", "attribute {p} max_absorption base reset", "attribute {p} scale base reset",
+         "attribute {p} luck modifier remove probe:luck", "probe clearender {p}", "probe held {p} 0", "probe body {p} 20 20 5",
+         "tp {p} {x}.5 -60 0.5 0 0")
+
+
 def begin(*clients: fim.Client, server: str = "citybuild") -> None:
-    """Everybody alive, empty-handed and on one server."""
+    """Everybody alive, empty-handed, in place and on one server; nothing on the ground."""
+    net.heal()
     for client in clients:
+        client.start(wait=0)
+        client.answering(60)
+        if client.in_world():
+            close(client)
         client.reconnect(60)
         if where(client) != server:
             switch(client, server)
-        for command in (f"clear {client.name}", f"effect clear {client.name}", f"gamemode survival {client.name}"):
-            net.rcon(server, command)
-        run(server, f"probe clearender {client.name}")
     for name in net.SERVERS:
         net.rcon(name, "kill @e[type=item]")
+        net.rcon(name, "fill -4 -60 -4 16 -57 16 air")
+        net.rcon(name, "kill @e[type=item]")
+    for client in clients:
+        for command in RESET:
+            net.rcon(server, command.format(p=client.name, x=PLACE[client.name]))
 
 
 def close(client: fim.Client) -> None:
-    if client.status().get("screen") != "none":
+    if client.status().get("screen", "none") != "none" and not client.status()["screen"].startswith("DeathScreen"):
         client.act({"do": "close"})
     time.sleep(0.1)

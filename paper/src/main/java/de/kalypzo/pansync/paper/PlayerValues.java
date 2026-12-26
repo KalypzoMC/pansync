@@ -43,8 +43,6 @@ final class PlayerValues {
     /** Instead of numbers: who leaves dead arrives alive. */
     private static final String FULL = "full";
 
-    private static final List<Attribute> SAVED_ATTRIBUTES = List.of(Attribute.MAX_HEALTH, Attribute.MAX_ABSORPTION,
-            Attribute.LUCK, Attribute.SCALE, Attribute.STEP_HEIGHT, Attribute.GRAVITY);
     /** Enchantments name their modifiers after the slot. */
     private static final Set<String> SLOTS = Set.of("mainhand", "offhand", "head", "chest", "legs", "feet", "body", "saddle");
 
@@ -123,10 +121,16 @@ final class PlayerValues {
 
     // ---------- attributes ----------
 
+    /** Not a constant: the registry behind them only exists on a server, the names above are needed in tests too. */
+    private static List<Attribute> savedAttributes() {
+        return List.of(Attribute.MAX_HEALTH, Attribute.MAX_ABSORPTION, Attribute.LUCK, Attribute.SCALE,
+                Attribute.STEP_HEIGHT, Attribute.GRAVITY);
+    }
+
     private static JsonObject attributes(Player player) {
         Set<Key> worn = wornModifiers(player);
         JsonObject out = new JsonObject();
-        for (Attribute attribute : SAVED_ATTRIBUTES) {
+        for (Attribute attribute : savedAttributes()) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) continue;
             JsonArray modifiers = new JsonArray();
@@ -148,7 +152,7 @@ final class PlayerValues {
 
     private static void applyAttributes(Player player, JsonObject stored) {
         Set<Key> worn = wornModifiers(player);
-        for (Attribute attribute : SAVED_ATTRIBUTES) {
+        for (Attribute attribute : savedAttributes()) {
             AttributeInstance instance = player.getAttribute(attribute);
             JsonObject a = stored.getAsJsonObject(attribute.getKey().asString());
             if (instance == null || a == null) continue;

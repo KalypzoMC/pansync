@@ -138,5 +138,19 @@
     "erwartet": "Gleiches Ergebnis",
     "passes": false,
     "laeufe": []
+  },
+  {
+    "id": "freigabe",
+    "ablauf": "citybuild friert ein, ein Admin gibt A frei, A spielt auf farmwelt weiter, danach kommt citybuild mit dem alten Save zurück",
+    "erwartet": "Der neue Stand bleibt, der verspätete Save liegt als Datei auf citybuild, kein Item doppelt",
+    "passes": false,
+    "laeufe": []
+  },
+  {
+    "id": "tod",
+    "ablauf": "A stirbt mit gefüllter Shulkerkiste (keepInventory an) und wechselt im Todesbildschirm",
+    "erwartet": "A lebt auf farmwelt mit vollen HP, Items und Level vollständig",
+    "passes": false,
+    "laeufe": []
   }
 ]

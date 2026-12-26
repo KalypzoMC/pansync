@@ -5,7 +5,7 @@ import time
 sys.path.insert(0, str(pathlib.Path(__file__).parents[1]))
 import fim
 import net
-from report import Report
+from report import REPO, Report
 
 
 def in_slot(slot: int) -> str:
@@ -17,7 +17,8 @@ def slot_name(slot: int) -> str:
 
 
 def main() -> bool:
-    with Report("s01-rauchtest", "Beide Clients spielen, A bewegt ein Item und wechselt hin und zurück") as r:
+    with Report("s01-rauchtest", "Beide Clients spielen, A bewegt ein Item und wechselt hin und zurück",
+                root=REPO / "dev/private/laeufe") as r:
         since = time.time()
         for client in (fim.A, fim.B):
             client.wait_in_world(60)

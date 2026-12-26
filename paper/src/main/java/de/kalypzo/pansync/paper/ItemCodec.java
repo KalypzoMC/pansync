@@ -72,8 +72,8 @@ final class ItemCodec {
             List<Stored> rest = new ArrayList<>();
             ItemContainerContents contents = item.getData(DataComponentTypes.CONTAINER);
             if (contents != null && !storable(item.asQuantity(1))) {
-                // One bad item must not cost the whole box. Stacks too big for a box are gone here already: Minecraft
-                // hands out nothing for them, not even when the box is placed
+                // One bad item must not cost the whole box. A stack too big for the box is gone here already: Minecraft
+                // hands out nothing for it
                 log.severe("The " + item.getType() + " in " + container + " slot " + slot + " contains items Minecraft"
                         + " cannot store. They are lost, the rest of the box is saved.");
                 List<ItemStack> inside = new ArrayList<>(contents.contents());

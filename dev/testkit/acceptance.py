@@ -115,9 +115,9 @@ def shulker_inventory(r: Report) -> None:
         r.check(f"Client auf {target} sieht alle 27 Stapel", box_on_client(A.look_path("inventory")["slots"], 0), full_contents(1))
         in_database(r, A, expected)
         count(r, expected)
-    inventory_screen(A)
-    r.attach("Inventar nach Hin- und Rückweg", A.screenshot())
-    sync.close(A)
+        inventory_screen(A)
+        r.attach(f"Inventar auf {target}", A.screenshot())
+        sync.close(A)
 
 
 @scenario("shulker-enderchest")
@@ -137,6 +137,9 @@ def shulker_ender_chest(r: Report) -> None:
     sync.switch(A, "citybuild")
     same(r, "Server citybuild", before, sync.dump(A), "ender_chest")
     count(r, expected)
+    open_ender_chest(A)
+    r.attach("Enderchest auf citybuild", A.screenshot())
+    sync.close(A)
 
 
 @scenario("shulker-aendern")
@@ -910,6 +913,8 @@ def record(name: str, passed: bool, now: str, report: pathlib.Path) -> None:
 def play(name: str, run: int, now: str | None) -> bool:
     entry = next(e for e in json.loads(FILE.read_text()) if e["id"] == name)
     root = REPO / ("docs/testlaeufe" if now else "dev/private/laeufe")
+    if now:
+        run = len(entry["laeufe"]) + 1  # a repetition never replaces an earlier report
     started = time.time()
     try:
         with Report(f"lauf-{run}", f"{entry['ablauf']}. Erwartet: {entry['erwartet']}", f"abnahme/{name}", root) as r:

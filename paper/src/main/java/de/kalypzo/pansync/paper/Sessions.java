@@ -101,7 +101,12 @@ final class Sessions implements Listener {
         Session session = get(event.getPlayer());
         if (session == null) return;
         sessions.remove(event.getPlayer().getUniqueId());
-        session.quit();
+        try {
+            session.quit();
+        } catch (RuntimeException | Error e) {
+            context.log().log(Level.SEVERE, event.getPlayer().getName() + " could not be saved and cannot play anywhere until"
+                    + " this server restarts or an admin uses /pansync release. What happened since the last save is lost.", e);
+        }
     }
 
     /**
@@ -110,14 +115,14 @@ final class Sessions implements Listener {
      */
     @EventHandler
     void pluginDisabled(PluginDisableEvent event) {
-        if (!context.plugin().getServer().isStopping()) return;
-        for (Session session : sessions.values()) session.closeWindow();
+        if (!context.plugin().getServer().isStopping() && event.getPlugin() != context.plugin()) return;
+        for (Session session : List.copyOf(sessions.values())) session.closeWindow();
     }
 
     /** All files first, then the database, and waits for it: afterwards nothing runs here any more. */
     void stop() {
         List<Supplier<CompletableFuture<?>>> send = new ArrayList<>();
-        for (Session session : sessions.values()) {
+        for (Session session : List.copyOf(sessions.values())) {
             try {
                 send.add(session.stop());
             } catch (RuntimeException | LinkageError e) {

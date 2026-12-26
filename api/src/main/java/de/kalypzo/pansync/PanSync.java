@@ -49,6 +49,7 @@ public interface PanSync {
      * @param key  identifies this one gift, for example {@code plugin:purpose/id}, without spaces
      * @param item copied, may be changed afterwards
      * @return fails if the database cannot be reached; the item may or may not have been stored then
+     * @throws IllegalArgumentException if the key contains spaces, or the item is empty or cannot be stored
      */
     CompletableFuture<GiveResult> give(UUID player, String key, ItemStack item);
 

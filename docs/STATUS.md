@@ -7,7 +7,7 @@
 | 1 Testnetz und Messungen | fertig, [Zusammenfassung](testlaeufe/2026-12-26-etappe-1/zusammenfassung.md) |
 | 2 Durchstich | fertig |
 | 3 Kern vollständig | fertig, Prüferbefunde nachgestellt und behoben |
-| 4 API und Workflows | Code, Workflows und [api.md](api.md) stehen, zweiter Prüfer läuft |
+| 4 API und Workflows | Code, Workflows und [api.md](api.md) stehen, Prüferbefunde behoben |
 | 5 Abnahme | offen |
 
 **Nächster Schritt:** alle Szenarien einmal grün, dann Prüfer, dann drei Läufe durch den Tester:
@@ -47,6 +47,6 @@
 - Die Liste der vergebenen `give`-Schlüssel wächst mit jedem Geschenk um rund 40 Bytes pro Spieler.
 - Liegt beim harten Absturz ein Item schon länger in Amboss, Werkbank oder einem ähnlichen Block, fehlt es. Beim normalen Gehen und Stoppen bleibt es erhalten.
 - Gibt ein Plugin Items aus seinem Fenster erst einen Tick nach dem Schließen zurück, fehlen sie beim Gehen und Stoppen.
-- Items, die Minecraft gar nicht speichern kann, fehlen nach dem Wechsel und stehen im Log, auch Stapel über 99 in einer Kiste. Lose zu große Stapel werden aufgeteilt und bleiben erhalten.
+- Items, die Minecraft gar nicht speichern kann, fehlen nach dem Wechsel und stehen im Log, auch Stapel über 99 in einer Kiste. Steckt so ein Item in einem Bündel, fehlt das ganze Bündel. Lose zu große Stapel werden aufgeteilt und bleiben erhalten.
 - Agora nimmt höchstens 16 MB pro Nachricht an. Wer mehr bei sich trägt, wird nicht gespeichert und bleibt gesperrt.
 - panSync im laufenden Betrieb zu entladen oder neu zu laden wird nicht unterstützt. Alle Spieler werden dabei gekickt.

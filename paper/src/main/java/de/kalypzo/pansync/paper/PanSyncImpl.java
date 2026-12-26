@@ -38,7 +38,13 @@ record PanSyncImpl(JavaPlugin plugin, Sessions sessions, Storage storage, int ve
             throw new IllegalArgumentException("The key must not be empty or contain spaces: '" + key + "'");
         }
         if (item.isEmpty()) throw new IllegalArgumentException("The item is empty");
-        return storage.give(player, key, ItemCodec.encode(item.serializeAsBytes()));
+        byte[] data;
+        try {
+            data = item.serializeAsBytes();
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Minecraft cannot store this item, is a stack bigger than 99?", e);
+        }
+        return storage.give(player, key, ItemCodec.encode(data));
     }
 
     @Override

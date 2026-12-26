@@ -16,6 +16,7 @@ class ItemNbtTest {
     /** Like Paper: any item named bad, however deep, makes the whole item unreadable. */
     private static final ItemNbt.Reader READER = item -> {
         if (ItemNbt.text(item).contains("\"bad")) throw new IllegalStateException("unknown thing");
+        if (ItemNbt.text(item).contains(":[]")) throw new IllegalStateException("Minecraft leaves out empty lists");
         return item.putInt(ItemNbt.VERSION, 2);
     };
 
@@ -64,6 +65,17 @@ class ItemNbtTest {
         assertThat(ItemNbt.text(fixed)).contains("slot:0", "slot:2", "slot:4").contains("\"new\"").doesNotContain("bad");
         assertThat(fixed.getInt("DataVersion")).isEqualTo(2);
         assertThat(fixed.getCompound("components").getList("minecraft:container")).hasSize(3);
+    }
+
+    @Test
+    void aBoxWithNothingButBrokenItemsStaysABox() throws Exception {
+        CompoundBinaryTag fixed = rescue(box(BAD, BAD), GOOD);
+        assertThat(asked).containsExactly("bad: unknown thing", "bad: unknown thing");
+        assertThat(fixed.getString("id")).isEqualTo("box");
+        assertThat(ItemNbt.text(fixed)).contains("good");
+        asked.clear();
+        assertThat(rescue(bundle(BAD), null)).isNull();
+        assertThat(asked).containsExactly("bad: unknown thing");
     }
 
     @Test

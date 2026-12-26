@@ -21,6 +21,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryEvent;
 import org.bukkit.event.inventory.InventoryInteractEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerArmorStandManipulateEvent;
@@ -36,6 +37,7 @@ import org.bukkit.event.player.PlayerKickEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerPickupArrowEvent;
 import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.plugin.Plugin;
 import org.jspecify.annotations.Nullable;
 
@@ -76,7 +78,10 @@ final class Lock implements Listener {
     private void check(Event event) {
         Player attacker = event instanceof EntityDamageByEntityEvent hit && hit.getDamager() instanceof Player p ? p : null;
         Player actor = actor(event);
-        if (actor != null && locked.test(actor) || attacker != null && locked.test(attacker)) {
+        // Somebody else at the old inventory of a waiting player
+        Inventory inventory = event instanceof InventoryEvent e ? e.getInventory() : null;
+        Player owner = inventory != null && inventory.getHolder(false) instanceof Player p ? p : null;
+        if (actor != null && locked.test(actor) || owner != null && locked.test(owner) || attacker != null && locked.test(attacker)) {
             ((Cancellable) event).setCancelled(true);
         }
     }

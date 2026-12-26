@@ -169,9 +169,11 @@ final class ItemNbt {
                 CompoundBinaryTag entry = (CompoundBinaryTag) list.get(i);
                 if (!gone.contains(component.equals(CONTAINER) ? entry.getInt("slot") : i)) kept.add(entry);
             }
-            components = components.put(component, kept.build());
+            // Minecraft never writes an empty list, with one the rest would look as if something got lost
+            ListBinaryTag left = kept.build();
+            components = left.isEmpty() ? components.remove(component) : components.put(component, left);
         }
-        return item.put(COMPONENTS, components);
+        return components.isEmpty() ? item.remove(COMPONENTS) : item.put(COMPONENTS, components);
     }
 
     /** Children have to come back in their original order. */

@@ -15,7 +15,7 @@
 
 ## Betrieb
 
-- Braucht Pantheon 0.7 mit Agora und auf jedem Server eine feste, eigene `PANTHEON_NODE_ID`. Der Ordner `plugins/panSync` muss einen Neustart überleben.
+- Braucht Pantheon 0.7 mit Agora und auf jedem Server eine feste, eigene Node-ID (`PANTHEON_NODE_ID` oder `node-id` in Pantheons `config.yml`). Der Ordner `plugins/panSync` muss einen Neustart überleben.
 - `keepInventory` muss auf allen Servern an sein.
 - Einem Server beim Stoppen mindestens 30 Sekunden geben.
 - `/pansync release <Spieler>` gibt einen Spieler frei, dessen Server nicht wiederkommt. Nur dann benutzen.

@@ -61,6 +61,7 @@ final class SyncProbe implements Listener {
     /** The numbers of the items PanSyncLoadEvent changes. A negative one makes the update of that item fail. */
     private List<Integer> update = List.of();
     private @Nullable Inventory trade;
+    private @Nullable Inventory menu;
     /** Points a player gets after dying, 0: as usual. */
     private int deathExp;
 
@@ -148,11 +149,12 @@ final class SyncProbe implements Listener {
                 merchant.setRecipes(List.of(recipe));
                 MenuType.MERCHANT.builder().merchant(merchant).build(player).open();
             }
-            case "anvil" -> MenuType.ANVIL.create(player, Component.text("Probe")).open();
+            case "anvil", "button" -> MenuType.ANVIL.create(player, Component.text("Probe")).open();
             case "crafting" -> MenuType.CRAFTING.create(player, Component.text("Probe")).open();
             default -> throw new IllegalArgumentException(kind);
         }
         var top = player.getOpenInventory().getTopInventory();
+        if (kind.equals("button")) menu = top;
         top.setItem(kind.equals("crafting") ? 1 : 0, item);
         log("window", "kind", kind, "type", top.getType().name(), "location", String.valueOf(top.getLocation()));
     }
@@ -160,6 +162,7 @@ final class SyncProbe implements Listener {
     /** As a trading plugin does it: what lies in the window goes back. */
     @EventHandler
     void closed(InventoryCloseEvent event) {
+        if (event.getInventory().equals(menu)) menu.clear(); // its buttons are no items
         if (!event.getInventory().equals(trade)) return;
         for (ItemStack item : trade.getContents()) if (item != null) event.getPlayer().getInventory().addItem(item);
         trade.clear();

@@ -254,14 +254,16 @@ def unreadable(r: Report) -> None:
     sync.put(A, "hotbar.1", sync.item(74, "shulker_box", 1, f"container=[{{slot:3,item:{disc}}},{{slot:9,item:{other}}}]"))
     sync.put(A, "enderchest.2", sync.item(75, "music_disc_13", 1, song))
     sync.put(A, "hotbar.2", sync.item(76))
-    expected = [71, 72, 73, 74, 75, 76]
+    only = disc.replace("72", "79")
+    sync.put(A, "hotbar.3", sync.item(78, "shulker_box", 1, f"container=[{{slot:5,item:{only}}}]"))
+    expected = [71, 72, 73, 74, 75, 76, 78, 79]
     before = sync.dump(A)
     with net.LogStream("farmwelt") as stream:
         sync.switch(A, "farmwelt")
         events = [json.loads(l[l.index("SYNC ") + 5:]) for l in stream.lines if '"event":"unreadable"' in l]
     r.check("Das Event nennt genau die Platten, auch die in der Kiste",
             sorted((e["container"], e["slot"], *sync.numbers(e["nbt"])) for e in events),
-            [("ENDER_CHEST", "2", 75), ("INVENTORY", "0", 71), ("INVENTORY", "1", 72)])
+            [("ENDER_CHEST", "2", 75), ("INVENTORY", "0", 71), ("INVENTORY", "1", 72), ("INVENTORY", "3", 79)])
     r.step(f"Grund laut Event: {events[0]['reason'] if events else '-'}")
     r.check("Lesbares ist da, die Platten nicht", sync.numbers(sync.dump(A)), [76])
     r.step("A legt auf farmwelt ein Item in den freien Slot der Platte")
@@ -271,7 +273,7 @@ def unreadable(r: Report) -> None:
     after = sync.dump(A)
     everything = {e["nbt"] for e in after["inventory"].values()} | {e["nbt"] for e in after["ender_chest"].values()}
     r.check("Alle Items von vorher sind unverändert da",
-            [e["nbt"] in everything for part in ("inventory", "ender_chest") for e in before[part].values()], [True] * 4)
+            [e["nbt"] in everything for part in ("inventory", "ender_chest") for e in before[part].values()], [True] * 5)
     r.check("Kiste und Enderchest-Platte liegen in ihrem alten Slot",
             [after["inventory"].get("1"), after["ender_chest"].get("2")], [before["inventory"]["1"], before["ender_chest"]["2"]])
     count(r, expected)
@@ -590,7 +592,10 @@ def orderly_stop(r: Report) -> None:
     r.step("B hat 9921 im Fenster eines Handels-Plugins, das es beim Schließen zurückgibt")
     net.rcon("citybuild", f"probe window {B.name} trade 9921")
     expected[B.name].append(9921)
-    A.act({"do": "key", "key": "key.inventory"}, {"do": "click_slot", "slot": 37})
+    r.step("A hat ein Amboss-Menü eines Plugins offen, 9930 ist ein Knopf darin und darf kein Item werden")
+    net.rcon("citybuild", f"probe window {A.name} button 9930")
+    time.sleep(0.5)
+    A.act({"do": "click_slot", "slot": 31})
     r.check("A hat ein Item am Mauszeiger", len(sync.numbers(sync.dump(A)["cursor"])), 1)
     try:
         with net.LogStream("farmwelt") as stream:
@@ -806,6 +811,25 @@ def foreign_windows(r: Report) -> None:
             r.step(f"Klick im Client: {str(e).splitlines()[0]}")
         count(r, expected)
 
+    if sync.where(A) != "farmwelt":
+        sync.switch(A, "farmwelt")
+    if sync.where(B) != "farmwelt":
+        sync.switch(B, "farmwelt")
+    sync.switch(A, "citybuild")
+    r.step("A wartet auf farmwelt, dort liegt noch der alte lokale Stand. B versucht hineinzusehen")
+    try:
+        begin_lock(r)
+        for part in ("ender_chest", "inventory"):
+            net.rcon("farmwelt", f"probe view {B.name} {A.name} {part}")
+            time.sleep(0.4)
+            r.check(f"B bekommt {part} nicht zu sehen", B.status()["screen"], "none")
+        with net.LogStream("farmwelt") as stream:
+            net.unpause("citybuild")
+            r.check("A wird geladen", stream.wait(sync.event("ready", A.name), 10) is not None, True)
+    finally:
+        net.heal()
+    count(r, expected)
+
 
 @scenario("uebergroesse")
 def oversize(r: Report) -> None:
@@ -907,6 +931,10 @@ def main() -> int:
     now = state()
     if now is None:
         print("Ungespeicherte Änderungen am Code: Diese Läufe zählen nicht.")
+    else:  # the servers must run exactly what the state stands for
+        subprocess.run(["./gradlew", "-q", ":paper:shadowJar", ":probe:shadowJar"], cwd=REPO, check=True)
+        net.heal()
+        net.restart(*net.SERVERS)
     names = args.scenarios or list(SCENARIOS)
     failed = []
     for run in range(1, args.runs + 1):

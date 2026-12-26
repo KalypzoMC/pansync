@@ -2,11 +2,14 @@ package de.kalypzo.pansync.paper;
 
 import de.kalypzo.pansync.spi.PanSyncProvider;
 import de.kalypzo.pantheon.Pantheon;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -44,9 +47,8 @@ public final class PanSyncPlugin extends JavaPlugin implements Listener {
 
     @SuppressWarnings("deprecation") // there is no other way to the data version
     private void start(Pantheon pantheon) {
-        // As Pantheon itself resolves it, there is no API for it
-        String node = System.getenv().getOrDefault("PANTHEON_NODE_ID", "").trim();
-        if (node.isEmpty()) node = "local";
+        String node = nodeId(System.getenv(), Objects.requireNonNull(getServer().getPluginManager().getPlugin("Pantheon"))
+                .getDataFolder().toPath().resolve("config.yml"));
         int version = Bukkit.getUnsafe().getDataVersion();
         Storage storage = new Storage(pantheon.players(), node, getDataFolder().toPath(), getLogger(),
                 Storage.every(PAUSE_MILLIS));
@@ -68,6 +70,17 @@ public final class PanSyncPlugin extends JavaPlugin implements Listener {
             getLogger().info("Ready, players may join");
             getServer().getScheduler().runTaskTimer(this, new Pending(storage, sessions), PENDING_TICKS, PENDING_TICKS);
         }, pantheon.mainThread());
+    }
+
+    /**
+     * As Pantheon resolves it, there is no API for it: its file only counts without any PANTHEON_ variable. A wrong name
+     * would release the players of other servers.
+     */
+    static String nodeId(Map<String, String> env, Path config) {
+        boolean fromEnv = env.entrySet().stream().anyMatch(e -> e.getKey().startsWith("PANTHEON_") && !e.getValue().isBlank());
+        String node = fromEnv ? env.get("PANTHEON_NODE_ID")
+                : YamlConfiguration.loadConfiguration(config.toFile()).getString("node-id");
+        return node == null || node.isBlank() ? "local" : node.trim(); // only without Agora, otherwise Pantheon refuses to start
     }
 
     /** Repeats the saves of players who are gone, one round after the other. */

@@ -13,6 +13,9 @@ public interface PlayerState {
     /** Copies in Bukkit's slot order, {@code null} where a slot is empty. */
     @Nullable ItemStack[] enderChest();
 
-    /** Items this server cannot turn into an {@link ItemStack}. They are missing in the arrays. */
+    /**
+     * What is missing in the arrays: items this server cannot turn into an {@link ItemStack}, and items without a slot of
+     * their own, for example on the cursor during the last regular save.
+     */
     List<UnreadableItem> unreadable();
 }

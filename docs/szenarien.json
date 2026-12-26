@@ -134,7 +134,7 @@
   },
   {
     "id": "fremde-fenster",
-    "ablauf": "A wechselt, während ein eigenes Item in Fenstern anderer Plugins liegt (Händler, Amboss, Werkbank, Handel). Danach schaut B in Enderchest und Inventar von A, A wechselt, B greift zu",
+    "ablauf": "A wechselt, während ein eigenes Item in Fenstern anderer Plugins liegt (Händler, Amboss, Werkbank, Handel). Danach schaut B in Enderchest und Inventar von A, A wechselt, B greift zu. Zuletzt versucht B dasselbe, während A noch gesperrt ist",
     "erwartet": "Jedes Item genau einmal und bei A",
     "passes": false,
     "laeufe": []

@@ -25,6 +25,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
@@ -132,9 +133,11 @@ final class Session {
                             + " The change is lost. Plugins have to use PanSync.whenReady instead of PlayerJoinEvent.");
                 }
                 if (player.isDead()) player.spigot().respawn();
+                closeViewers();
                 // Only the inventory is replaced, so nothing old may hide on the cursor or in the crafting field
                 Leftovers.remove(player);
                 items.load(values);
+                if (state != State.WAITING) return; // an event handler kicked the player
                 PlayerValues.apply(player, values);
             }
         } catch (Exception | LinkageError e) {
@@ -155,7 +158,10 @@ final class Session {
         nextSave = System.nanoTime() + (values.isEmpty() ? 0 : SAVE_NANOS);
         if (items.kept() > 0) player.sendMessage(Messages.unreadable(items.kept()));
         Bukkit.getPluginManager().callEvent(new PanSyncReadyEvent(player));
-        for (Consumer<Player> action : List.copyOf(whenReady)) run(action);
+        for (Consumer<Player> action : List.copyOf(whenReady)) {
+            if (state != State.READY) return; // the one before kicked the player
+            run(action);
+        }
         whenReady.clear();
         deliver(gifts);
     }
@@ -279,6 +285,7 @@ final class Session {
         save.values().forEach((name, value) -> {
             if (!value.equals(confirmed.get(name))) changed.add(name);
         });
+        if (release) context.storage.keep(save); // a crash before the answer must not cost a player who left
         nextSave = System.nanoTime() + SAVE_NANOS;
         if (!always && !release && changed.isEmpty() && save.taken().isEmpty()) return;
         // Until the answer is there nobody knows what the database contains
@@ -304,9 +311,9 @@ final class Session {
 
     // ---------- end ----------
 
+    /** As when a player leaves: other plugins empty their windows first, then the close event collects the rest. */
     void closeWindow() {
-        collectLeftovers();
-        player.closeInventory();
+        player.closeInventory(InventoryCloseEvent.Reason.DISCONNECT);
         collectLeftovers();
     }
 
@@ -342,7 +349,7 @@ final class Session {
      */
     java.util.function.Supplier<CompletableFuture<?>> stop() {
         closeViewers();
-        closeWindow();
+        collectLeftovers();
         State before = state;
         state = State.CLOSED;
         if (before == State.READY) {

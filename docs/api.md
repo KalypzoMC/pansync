@@ -76,6 +76,7 @@ sync.give(uuid, "foundation:certificate/42", certificate)
 
 - Gilt für Spieler hier, auf einem anderen Server und offline. Das Item kommt an, sobald der Spieler bereit ist und Platz hat.
 - Derselbe Schlüssel gibt nie zweimal. **Scheitert das Future, einfach mit demselben Schlüssel noch einmal aufrufen.** Ein neuer Schlüssel könnte das Item verdoppeln.
+- Leere Items, Stapel über 99 und Schlüssel mit Leerzeichen lehnt `give` sofort mit einer `IllegalArgumentException` ab.
 - Beim Ankommen feuert `PanSyncDeliveredEvent` mit Schlüssel und Item.
 
 ## Den letzten Stand lesen

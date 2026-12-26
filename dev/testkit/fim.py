@@ -1,10 +1,15 @@
 """Controls one of the two test clients. Never talks to the user's own client on port 1102."""
+import hashlib
 import json
+import os
 import pathlib
 import re
+import signal
 import subprocess
+import threading
 import time
 import urllib.request
+import uuid
 
 USERS_PORT = 1102
 TEST_NET = ("127.0.0.1:25565", "localhost:25565")
@@ -24,6 +29,9 @@ class Client:
         if port == USERS_PORT:
             raise ValueError("port 1102 belongs to the user's own client")
         self.name, self.port, self.token = name, port, token
+        digest = bytearray(hashlib.md5(f"OfflinePlayer:{name}".encode()).digest())
+        digest[6], digest[8] = digest[6] & 0x0F | 0x30, digest[8] & 0x3F | 0x80
+        self.uuid = str(uuid.UUID(bytes=bytes(digest)))  # what a server in offline mode gives this name
 
     def _call(self, tool: str, arguments: dict) -> list[dict]:
         body = {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": tool, "arguments": arguments}}
@@ -59,6 +67,15 @@ class Client:
         self._guard()
         return self._call("act", {"steps": list(steps)})[0]["text"]
 
+    def _call_soon(self, do: str, **step) -> None:
+        """Sends one step without waiting for what follows it. The caller has checked the server."""
+        def run():
+            try:
+                self._call("act", {"steps": [{"do": do, **step}]})
+            except (OSError, ToolError):
+                pass  # the client is about to go away
+        threading.Thread(target=run, daemon=True).start()
+
     def screenshot(self) -> pathlib.Path:
         self._guard()
         return pathlib.Path(re.search(r"Full size: (.*)", self._call("screenshot", {})[0]["text"]).group(1))
@@ -78,6 +95,33 @@ class Client:
 
     def stop(self) -> None:
         subprocess.run([CLIENT_DIR / "stop.sh", self._dir], check=True, capture_output=True, timeout=30)
+
+    def pid(self) -> int:
+        return int((CLIENT_DIR / "run" / self._dir / "client.pid").read_text())
+
+    def crash(self) -> None:
+        """The connection breaks off without a goodbye."""
+        os.kill(self.pid(), signal.SIGKILL)
+
+    def in_world(self) -> bool:
+        return self.status().get("server") in TEST_NET
+
+    def reconnect(self, seconds: float = 40) -> None:
+        """From the disconnect screen or the menu back onto the test network."""
+        end = time.time() + seconds
+        while not self.in_world():
+            if time.time() > end:
+                raise NotOnTestNet(f"{self.name} could not reconnect: {self.status()}")
+            screen = self.status().get("screen", "")
+            for name, button in (("DisconnectedScreen", "Back to Server List"), ("TitleScreen", "Multiplayer"),
+                                 ("JoinMultiplayerScreen", "Direct Connection"), ("DirectJoinServerScreen", "Join Server")):
+                if screen.startswith(name):
+                    try:
+                        self._call("act", {"steps": [{"do": "click_widget", "text": button}]})
+                    except ToolError:
+                        pass  # the screen changed meanwhile, or the connection just ended
+            time.sleep(0.2)
+        self.wait_in_world(max(1.0, end - time.time()))
 
     def wait_in_world(self, seconds: float) -> None:
         end = time.time() + seconds

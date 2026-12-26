@@ -1,0 +1,15 @@
+name: panSync
+version: "${version}"
+main: de.kalypzo.pansync.paper.PanSyncPlugin
+api-version: "26.3"
+description: Carries player data between servers through Pantheon
+# Not "depend": without Pantheon panSync must still start, to keep everybody out
+softdepend: [Pantheon]
+commands:
+  pansync:
+    description: Administration of panSync
+    usage: /pansync release <player>
+    permission: pansync.admin
+permissions:
+  pansync.admin:
+    default: op

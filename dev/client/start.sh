@@ -22,6 +22,7 @@ tutorialStep:none
 onboardAccessibility:false
 skipMultiplayerWarning:true
 joinedFirstServer:true
+lastServer:127.0.0.1:25565
 pauseOnLostFocus:false
 narrator:0
 enableVsync:false

@@ -40,7 +40,7 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 - Deine Fehlermeldung lief durch genau diese Bibliothek. Sie nutzt am Ende Minecrafts eigenen Item-Leser, und dem fehlte der Song. Mit ihr wäre die Platte genauso verloren gegangen.
 - Sie braucht für neue Minecraft-Versionen ein eigenes Update. HuskSync musste für 26.4 darauf warten. Das ist eines der Probleme, die wir loswerden wollen.
 - Paper kann Items und PDC selbst in Bytes umwandeln und zurück.
-- Nur der Import muss HuskSyncs Textformat lesen. Dafür reicht voraussichtlich `adventure-nbt`, eine kleine Bibliothek ohne Minecraft-Interna. Das prüfe ich in Etappe 1. Klappt es nicht, käme die NBT-API höchstens in den Import.
+- Nur der Import muss HuskSyncs Textformat lesen. Dafür reicht voraussichtlich `adventure-nbt`, eine kleine Bibliothek ohne Minecraft-Interna. *(Gemessen in Etappe 1: Sie liest alle 34.586 Items des Dumps. Gemischte Listen müssen dafür erlaubt werden.)*
 
 ## 5. Übergabe
 **Felder:** `holder` (Server), `holder_token` (zufällig pro Übernahme), `save_no` (steigt mit jedem Save), die letzten 20 Save-Kennungen, `data_version` und die Spielerdaten. Inventar und Enderchest liegen in einem zweiten Namespace, damit eine XP-Änderung nicht jedes Mal das ganze Inventar mitschickt. Eine Operation umfasst beide.
@@ -48,7 +48,7 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 **Join auf B**
 1. Der Spieler ist ab dem Join gesperrt: keine Bewegung, keine Klicks, keine Befehle, kein Schaden, nichts aufheben oder fallen lassen.
 2. B übernimmt atomar, nur wenn `holder` leer ist. Sonst wartet B auf die Meldung von Pantheon und fragt zusätzlich jede Sekunde nach.
-3. Nach der Übernahme wendet B den Stand an, feuert die Events und hebt die Sperre auf.
+3. Nach der Übernahme liest B den Stand einmal frisch *(zugesagt ist der Stand im Speicher nicht; gemessen in Etappe 1: nie veraltet)*, wendet ihn an, feuert die Events und hebt die Sperre auf.
 4. Nach 10 Sekunden ohne Übernahme: Kick mit Meldung.
 5. Geht der Spieler während der Sperre, wird nie gespeichert. Eine schon gelungene Übernahme gibt B zurück.
 6. Kommt auf die Übernahme keine Antwort, kann sie trotzdem gelungen sein. Findet B sein eigenes Token vor, gilt sie als gelungen. Nach einem Kick wiederholt B die Freigabe, bis sie bestätigt ist.
@@ -58,7 +58,8 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 - Gehört der Spieler A nicht mehr, lehnt die Datenbank den Save ab, und A kickt den Spieler.
 - Beim Quit gehen Daten und Freigabe in einer einzigen Operation raus.
 - Kommt keine Antwort, liegt der Save als Datei in `plugins/panSync/pending` und wird wiederholt, auch nach einem Neustart. An den letzten Save-Kennungen erkennt A, ob er schon angekommen war.
-- Beim Stoppen schließt A offene Inventare, schreibt alle Dateien, sendet dann und löscht sie nach der Bestätigung.
+- Ein Item am Mauszeiger oder im eigenen Handwerksfeld legt A beim Quit selbst ins Inventar. Ist es voll, wird es zugestellt wie bei `give`. Der Server würde es erst nach dem Quit-Event auf den Boden werfen *(gemessen in Etappe 1)*.
+- Beim Stoppen laufen Plugins vor den Spielern aus, ein Quit-Event kommt nicht mehr *(gemessen in Etappe 1)*. Deshalb schließt A in `onDisable` offene Inventare, schreibt alle Dateien, sendet dann und löscht sie nach der Bestätigung.
 
 **Start, Absturz und Admin-Freigabe**
 - A arbeitet beim Start zuerst `pending` ab und gibt danach alle Spieler frei, die noch auf A eingetragen sind, jeweils nur mit dem gelesenen Token. Bis das fertig ist, lässt A niemanden herein.
@@ -81,7 +82,7 @@ Ein Paper-Plugin ersetzt HuskSync auf allen Servern, auf denen es heute läuft. 
 
 ## 7. Items, die sich nicht lesen lassen
 - Jeder Slot wird einzeln gespeichert und gelesen. Ein kaputtes Item betrifft nie den Rest.
-- „Unlesbar“ heißt nicht nur Fehlermeldung: Fehlt dem gelesenen Item gegenüber den gespeicherten Bytes etwas, zählt es auch als unlesbar. Sonst käme die Platte ohne ihren Song zurück, und der nächste Save machte das endgültig.
+- „Unlesbar“ heißt nicht nur Fehlermeldung: Fehlt dem gelesenen Item gegenüber den gespeicherten Bytes etwas, zählt es auch als unlesbar. Sonst käme die Platte ohne ihren Song zurück, und der nächste Save machte das endgültig. *(Gemessen in Etappe 1: Paper wirft bei der Platte einen Fehler. Der Vergleich bleibt als zweites Netz, bei Ständen derselben Minecraft-Version.)*
 - Es bleibt als Bytes in einem eigenen Feld erhalten und wird bei jedem Laden neu versucht. Klappt es, kommt es in seinen Slot, sonst in den nächsten freien. Ist alles voll, bleibt es gespeichert.
 - Der Spieler bekommt einen Hinweis, das Log Item, Slot und Grund.
 - Das gilt auch für eine Shulkerkiste, in der ein unlesbares Item liegt: Sie bleibt als Ganzes erhalten.
@@ -273,7 +274,7 @@ sync.load(uuid);   // CompletableFuture<Optional<PlayerState>>: letzter gespeich
 **Zurück zu HuskSync:** Das geht jederzeit, aber mit dem Stand von vor dem Umstieg. Deshalb beobachten wir die ersten Stunden eng.
 
 ## 14. Noch offen
-- **Messungen in Etappe 1:** Dauer der Sperre und Kosten beim Login.
+- **Gemessen in Etappe 1:** Sperre im Median 22 ms, Pre-Login 4 ms. Velocity trennt A rund 250 ms vor dem Join auf B.
 - **Auch zu messen:** Agora hebt das Ergebnis jedes Saves 24 Stunden auf, samt Inventar. Wächst das zu stark, wird das Save-Intervall länger oder Agora speichert weniger davon.
 - **Vor Etappe 3 zu bestätigen (Annahmen, noch nicht von dir bestätigt):** Die Grenze „Spieler und Spieler“ aus Abschnitt 5 ist für Version 1 in Ordnung. Alle Server behalten ihre Pantheon-Node-ID und den Ordner `plugins/panSync`, auch nach einem Farmwelt-Reset.
 - **Vor dem Umstieg zu prüfen:** aktuelle HuskSync-Config, `keepInventory` in der Farmwelt, genug Zeit beim Stoppen der Container.

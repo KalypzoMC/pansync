@@ -3,6 +3,7 @@ import concurrent.futures
 import json
 import pathlib
 import subprocess
+import threading
 import time
 
 DEV = pathlib.Path(__file__).resolve().parents[1]
@@ -101,6 +102,47 @@ def down() -> None:
 def logs(service: str, since: float) -> list[str]:
     stamp = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(since)) + f".{int(since % 1 * 1e9):09d}Z"
     return compose("logs", "--timestamps", "--no-log-prefix", "--no-color", "--since", stamp, service).splitlines()
+
+
+class LogStream:
+    """Collects the log lines of some services while a scenario runs."""
+
+    def __init__(self, *services: str):
+        cmd = ["docker", "compose", "-p", "pansync-dev", "-f", str(DEV / "docker-compose.yml"),
+               "logs", "-f", "--tail", "0", "--no-color", *services]
+        self.lines: list[str] = []
+        self._new = threading.Condition()
+        self._process = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+        threading.Thread(target=self._read, daemon=True).start()
+        time.sleep(0.7)  # until docker follows; a line before that would be missed
+
+    def _read(self) -> None:
+        for line in self._process.stdout:
+            with self._new:
+                self.lines.append(line.rstrip())
+                self._new.notify_all()
+
+    def mark(self) -> int:
+        return len(self.lines)
+
+    def wait(self, matches, seconds: float, start: int = 0) -> str | None:
+        """The first line from start on that matches, or None after the given time."""
+        end = time.time() + seconds
+        with self._new:
+            while True:
+                for line in self.lines[start:]:
+                    if matches(line):
+                        return line
+                start = len(self.lines)
+                if not self._new.wait(max(0.0, end - time.time())) and time.time() >= end:
+                    return None
+
+    def __enter__(self) -> "LogStream":
+        return self
+
+    def __exit__(self, *_) -> None:
+        self._process.terminate()
+        self._process.wait()
 
 
 def rcon(service: str, command: str) -> str:

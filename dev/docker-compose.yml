@@ -101,6 +101,7 @@ services:
       MOTD: citybuild
       PANTHEON_NODE_ID: citybuild
       PANTHEON_AGORA_TOKEN: dev-token-citybuild
+      DATAPACKS: /datapacks/totorix-song # only here: farmwelt cannot read the disc
     volumes:
       - citybuild-data:/data
       - ./paper/config:/config:ro
@@ -108,8 +109,9 @@ services:
       - ./jars/${SERVER_JAR:-leaf-26.3-44.jar}:/jars/server.jar:ro
       - ./jars/pantheon-paper-0.7.0.jar:/plugins/pantheon-paper.jar:ro
       - ./jars/craft-engine-paper-plugin-26.11.jar:/plugins/craft-engine.jar:ro
+      - ./testkit/datapack:/datapacks:ro
       - ./jars/craftengine-citybuild.yml:/plugins/CraftEngine/config.yml:ro
-      # - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
     ports:
       - "127.0.0.1:8163:8163" # CraftEngine's resource pack
 
@@ -128,7 +130,7 @@ services:
       - ./jars/pantheon-paper-0.7.0.jar:/plugins/pantheon-paper.jar:ro
       - ./jars/craft-engine-paper-plugin-26.11.jar:/plugins/craft-engine.jar:ro
       - ./jars/craftengine-farmwelt.yml:/plugins/CraftEngine/config.yml:ro
-      # - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
+      - ./probe/build/libs/probe.jar:/plugins/probe.jar:ro
     ports:
       - "127.0.0.1:8164:8164" # CraftEngine's resource pack
 
